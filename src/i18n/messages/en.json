@@ -1,0 +1,158 @@
+{
+  "app": {
+    "description": "Internal application built on the secure coding standard."
+  },
+  "common": {
+    "loading": "Loading…",
+    "search": "Search",
+    "actions": "Actions",
+    "delete": "Delete",
+    "confirm": "Are you sure?",
+    "requestId": "Request ID: {id}",
+    "pagination": {
+      "label": "Pagination",
+      "summary": "Page {page} of {totalPages} · {total} items",
+      "previous": "Previous",
+      "next": "Next"
+    }
+  },
+  "language": {
+    "label": "Language",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Main navigation",
+    "dashboard": "Dashboard",
+    "files": "Files",
+    "users": "Users",
+    "profile": "Profile"
+  },
+  "auth": {
+    "logout": "Sign out",
+    "roles": {
+      "admin": "Administrator",
+      "user": "User"
+    },
+    "login": {
+      "title": "Sign in",
+      "subtitle": "Use the account provided by your administrator.",
+      "email": "E-mail",
+      "password": "Password",
+      "submit": "Sign in",
+      "notice": {
+        "sessionExpired": "Your session has expired. Please sign in again.",
+        "passwordChanged": "Your password has been changed. Please sign in with the new password."
+      }
+    },
+    "changePassword": {
+      "title": "Change password",
+      "currentPassword": "Current password",
+      "newPassword": "New password",
+      "confirmPassword": "Repeat new password",
+      "hint": "At least 12 characters with upper case, lower case, number and symbol.",
+      "submit": "Save password"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Overview of your account.",
+    "welcome": "Welcome, {name}",
+    "email": "E-mail",
+    "role": "Role",
+    "lastLogin": "Last sign-in",
+    "never": "Never",
+    "securityTip": "Security tip: never share your password and always sign out after using a shared device."
+  },
+  "users": {
+    "title": "Users",
+    "subtitle": "Manage user accounts and access rights.",
+    "searchPlaceholder": "Search name or e-mail…",
+    "you": "you",
+    "create": {
+      "title": "Add user",
+      "email": "E-mail",
+      "fullName": "Full name",
+      "password": "Initial password",
+      "passwordHint": "Share it securely; the user must change it after signing in.",
+      "role": "Role",
+      "submit": "Add user",
+      "success": "The user has been added."
+    },
+    "table": {
+      "caption": "User list",
+      "name": "Name",
+      "role": "Role",
+      "status": "Status",
+      "lastLogin": "Last sign-in",
+      "empty": "No users yet."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "actions": {
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    }
+  },
+  "files": {
+    "title": "Files",
+    "subtitle": "Upload and manage your documents.",
+    "dropzone": {
+      "label": "Drop a file here or click to select",
+      "hint": "{types} · max. {size}"
+    },
+    "rejected": {
+      "type": "This file type is not allowed. Use: {types}.",
+      "size": "The file exceeds the {size} limit."
+    },
+    "upload": {
+      "progress": "Uploading {name}… {percent}%",
+      "progressLabel": "Upload progress",
+      "cancel": "Cancel",
+      "success": "The file has been uploaded."
+    },
+    "table": {
+      "caption": "File list",
+      "name": "Name",
+      "type": "Type",
+      "size": "Size",
+      "uploadedAt": "Uploaded",
+      "empty": "No files yet."
+    },
+    "actions": {
+      "download": "Download"
+    }
+  },
+  "profile": {
+    "title": "Profile",
+    "subtitle": "Security settings of your account."
+  },
+  "validation": {
+    "required": "This field is required.",
+    "email": "Enter a valid e-mail address.",
+    "maxLength": "At most {max} characters.",
+    "passwordPolicy": "At least 12 characters with upper case, lower case, number and symbol.",
+    "passwordMismatch": "The passwords do not match."
+  },
+  "errors": {
+    "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
+    "TIMEOUT": "The server took too long to respond. Please try again.",
+    "BAD_GATEWAY": "The service cannot be reached right now. Please try again later.",
+    "GATEWAY_TIMEOUT": "The service took too long to respond. Please try again.",
+    "HTTP_ERROR": "Something went wrong. Please try again.",
+    "UNKNOWN_ERROR": "An unexpected error occurred.",
+    "FORBIDDEN": "You do not have access to this page.",
+    "notFound": {
+      "title": "Page not found",
+      "description": "The page you are looking for does not exist or has been moved.",
+      "back": "Back to dashboard"
+    },
+    "boundary": {
+      "title": "Something went wrong",
+      "description": "Sorry, this page cannot be displayed. Please try again.",
+      "retry": "Try again"
+    }
+  }
+}

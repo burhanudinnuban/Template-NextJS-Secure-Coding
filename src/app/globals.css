@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/*
+ * Design tokens. Adjust the brand palette here to match the corporate identity —
+ * every component uses `brand-*` classes, so one change updates the whole app.
+ * No external fonts are loaded (privacy + strict CSP): the system font stack is used.
+ */
+@theme {
+  --color-brand-50: #eef5ff;
+  --color-brand-100: #d9e8ff;
+  --color-brand-200: #bcd7ff;
+  --color-brand-500: #2f7de1;
+  --color-brand-600: #1f63c4;
+  --color-brand-700: #1a4f9c;
+  --color-brand-800: #1a437f;
+  --font-sans:
+    ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+}
+
+html {
+  color-scheme: light;
+}
+
+body {
+  @apply bg-slate-100 font-sans text-slate-900 antialiased;
+}

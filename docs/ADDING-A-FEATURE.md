@@ -1,0 +1,95 @@
+# Menambah Fitur, Halaman, Bahasa, dan Komponen
+
+## 1. Fitur baru (disarankan: generator)
+
+Buat endpoint di backend dulu (`npm run generate:module -- work-order` di repo backend), lalu:
+
+```bash
+npm run generate:feature -- work-orders            # semua user yang login
+npm run generate:feature -- work-orders --admin    # hanya admin
+```
+
+Yang dibuat:
+
+```text
+src/features/workOrders/
+├── types.ts  api.ts  slice.ts  saga.ts  selectors.ts  index.ts
+└── components/WorkOrdersTable.tsx           # tabel + pencarian (debounce) + paginasi
+src/app/[locale]/(dashboard)/work-orders/page.tsx
+```
+
+…dan **otomatis mendaftarkan**:
+- reducer & saga di `src/features/registry.ts`
+- menu di `src/config/navigation.ts`
+- route terlindungi di `src/config/routes.ts`
+- teks `nav.workOrders` dan namespace `workOrders` di `src/i18n/messages/id.json` & `en.json`
+
+Langkah selanjutnya:
+1. Sesuaikan `types.ts` dengan Response DTO backend.
+2. Lengkapi/terjemahkan teks di `src/i18n/messages/*.json`.
+3. Untuk create/update/delete, contek pola `features/users` (action `xxxRequested` → saga → `xxxSucceeded/Failed`).
+4. Tambahkan test untuk saga/reducer baru → `npm test`.
+
+## 2. Menambah action + saga (contoh: hapus data)
+
+```ts
+// slice.ts
+deleteRequested(state, action: PayloadAction<string>) { state.pendingIds.push(action.payload); },
+deleteSucceeded(state, action: PayloadAction<string>) { /* hapus dari pendingIds */ },
+deleteFailed(state, action: PayloadAction<{ id: string; error: ApiError }>) { /* ... */ },
+
+// api.ts
+remove: async (id: string) => { await http.delete(`/work-orders/${encodeURIComponent(id)}`); },
+
+// saga.ts
+function* handleDelete(action: ReturnType<typeof deleteRequested>): SagaIterator {
+  try {
+    yield call(workOrdersApi.remove, action.payload);
+    yield put(deleteSucceeded(action.payload));
+  } catch (error) {
+    yield put(deleteFailed({ id: action.payload, error: toApiError(error) }));
+  }
+}
+// di watcher:
+yield takeEvery(deleteRequested.type, handleDelete);
+```
+
+> Selalu gunakan `.type` sebagai pattern (`takeEvery(deleteRequested.type, ...)`). Memberikan
+> action creator langsung akan cocok dengan SEMUA action.
+
+## 3. Komponen UI baru (atomic design)
+
+1. Tentukan levelnya: atom (elemen tunggal), molecule (gabungan atom), organism (bagian UI besar),
+   atau template (tata letak halaman).
+2. Buat folder `src/components/<level>/<Nama>/` berisi `<Nama>.tsx` dan `index.ts`, lalu export di
+   `src/components/<level>/index.ts`.
+3. Komponen hanya menerima data lewat props, tanpa Redux dan tanpa API (dicek ESLint).
+4. Gunakan warna `brand-*` dan class Tailwind; jangan pakai `style={{...}}` (diblokir CSP).
+5. Pastikan aksesibel: label, `aria-*`, fokus keyboard.
+
+## 4. Halaman baru tanpa state
+
+```tsx
+// src/app/[locale]/(dashboard)/help/page.tsx
+export default async function HelpPage({ params }: { params: Promise<{ locale: string }> }) {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: 'help' });
+  return <PageHeader title={t('title')} />;
+}
+```
+
+Halaman di dalam `(dashboard)` otomatis memakai layout & `AuthGuard`. Tambahkan juga prefix-nya ke
+`PROTECTED_ROUTE_PREFIXES` di `src/config/routes.ts` agar `proxy.ts` mengarahkan ke login saat belum ada sesi.
+
+## 5. Bahasa baru
+
+1. Tambahkan kode bahasa ke `locales` di `src/i18n/routing.ts`.
+2. Salin `src/i18n/messages/id.json` menjadi `src/i18n/messages/<kode>.json` dan terjemahkan.
+3. Tambahkan label bahasa di namespace `language` pada semua file messages.
+4. Di backend, tambahkan folder `src/i18n/<kode>/` dan nilai `DEFAULT_LANGUAGE` jika perlu.
+
+## 6. Variabel environment baru
+
+- Untuk server saja (rahasia, URL internal): `src/config/server-env.ts`, dibaca saat runtime.
+- Untuk browser (bukan rahasia): `src/config/env.ts` dengan awalan `NEXT_PUBLIC_`, ditanam saat build.
+- Selalu dokumentasikan di `.env.example`.

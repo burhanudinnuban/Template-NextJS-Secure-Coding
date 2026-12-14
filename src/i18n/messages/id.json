@@ -1,0 +1,158 @@
+{
+  "app": {
+    "description": "Aplikasi internal berbasis standar secure coding."
+  },
+  "common": {
+    "loading": "Memuat…",
+    "search": "Cari",
+    "actions": "Aksi",
+    "delete": "Hapus",
+    "confirm": "Yakin?",
+    "requestId": "Request ID: {id}",
+    "pagination": {
+      "label": "Navigasi halaman",
+      "summary": "Halaman {page} dari {totalPages} · {total} data",
+      "previous": "Sebelumnya",
+      "next": "Berikutnya"
+    }
+  },
+  "language": {
+    "label": "Bahasa",
+    "id": "Bahasa Indonesia",
+    "en": "English"
+  },
+  "nav": {
+    "label": "Navigasi utama",
+    "dashboard": "Dasbor",
+    "files": "Berkas",
+    "users": "Pengguna",
+    "profile": "Profil"
+  },
+  "auth": {
+    "logout": "Keluar",
+    "roles": {
+      "admin": "Administrator",
+      "user": "Pengguna"
+    },
+    "login": {
+      "title": "Masuk",
+      "subtitle": "Gunakan akun yang diberikan administrator.",
+      "email": "Email",
+      "password": "Kata sandi",
+      "submit": "Masuk",
+      "notice": {
+        "sessionExpired": "Sesi Anda telah berakhir. Silakan masuk kembali.",
+        "passwordChanged": "Kata sandi berhasil diganti. Silakan masuk dengan kata sandi baru."
+      }
+    },
+    "changePassword": {
+      "title": "Ganti kata sandi",
+      "currentPassword": "Kata sandi saat ini",
+      "newPassword": "Kata sandi baru",
+      "confirmPassword": "Ulangi kata sandi baru",
+      "hint": "Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol.",
+      "submit": "Simpan kata sandi"
+    }
+  },
+  "dashboard": {
+    "title": "Dasbor",
+    "subtitle": "Ringkasan akun Anda.",
+    "welcome": "Selamat datang, {name}",
+    "email": "Email",
+    "role": "Peran",
+    "lastLogin": "Login terakhir",
+    "never": "Belum pernah",
+    "securityTip": "Tips keamanan: jangan bagikan kata sandi Anda dan selalu keluar setelah selesai menggunakan perangkat bersama."
+  },
+  "users": {
+    "title": "Pengguna",
+    "subtitle": "Kelola akun dan hak akses pengguna.",
+    "searchPlaceholder": "Cari nama atau email…",
+    "you": "Anda",
+    "create": {
+      "title": "Tambah pengguna",
+      "email": "Email",
+      "fullName": "Nama lengkap",
+      "password": "Kata sandi awal",
+      "passwordHint": "Sampaikan secara aman; pengguna wajib menggantinya setelah login.",
+      "role": "Peran",
+      "submit": "Tambah pengguna",
+      "success": "Pengguna berhasil ditambahkan."
+    },
+    "table": {
+      "caption": "Daftar pengguna",
+      "name": "Nama",
+      "role": "Peran",
+      "status": "Status",
+      "lastLogin": "Login terakhir",
+      "empty": "Belum ada pengguna."
+    },
+    "status": {
+      "active": "Aktif",
+      "inactive": "Nonaktif"
+    },
+    "actions": {
+      "activate": "Aktifkan",
+      "deactivate": "Nonaktifkan"
+    }
+  },
+  "files": {
+    "title": "Berkas",
+    "subtitle": "Unggah dan kelola dokumen Anda.",
+    "dropzone": {
+      "label": "Seret berkas ke sini atau klik untuk memilih",
+      "hint": "{types} · maks. {size}"
+    },
+    "rejected": {
+      "type": "Tipe berkas tidak diizinkan. Gunakan: {types}.",
+      "size": "Ukuran berkas melebihi batas {size}."
+    },
+    "upload": {
+      "progress": "Mengunggah {name}… {percent}%",
+      "progressLabel": "Progres unggah",
+      "cancel": "Batalkan",
+      "success": "Berkas berhasil diunggah."
+    },
+    "table": {
+      "caption": "Daftar berkas",
+      "name": "Nama",
+      "type": "Tipe",
+      "size": "Ukuran",
+      "uploadedAt": "Diunggah",
+      "empty": "Belum ada berkas."
+    },
+    "actions": {
+      "download": "Unduh"
+    }
+  },
+  "profile": {
+    "title": "Profil",
+    "subtitle": "Pengaturan keamanan akun Anda."
+  },
+  "validation": {
+    "required": "Wajib diisi.",
+    "email": "Masukkan alamat email yang valid.",
+    "maxLength": "Maksimal {max} karakter.",
+    "passwordPolicy": "Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol.",
+    "passwordMismatch": "Kata sandi tidak sama."
+  },
+  "errors": {
+    "NETWORK_ERROR": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
+    "TIMEOUT": "Server terlalu lama merespons. Silakan coba lagi.",
+    "BAD_GATEWAY": "Layanan sedang tidak dapat dihubungi. Silakan coba lagi nanti.",
+    "GATEWAY_TIMEOUT": "Layanan terlalu lama merespons. Silakan coba lagi.",
+    "HTTP_ERROR": "Terjadi kesalahan. Silakan coba lagi.",
+    "UNKNOWN_ERROR": "Terjadi kesalahan yang tidak terduga.",
+    "FORBIDDEN": "Anda tidak memiliki akses ke halaman ini.",
+    "notFound": {
+      "title": "Halaman tidak ditemukan",
+      "description": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
+      "back": "Kembali ke dasbor"
+    },
+    "boundary": {
+      "title": "Terjadi kesalahan",
+      "description": "Maaf, halaman ini tidak dapat ditampilkan. Silakan coba lagi.",
+      "retry": "Coba lagi"
+    }
+  }
+}
