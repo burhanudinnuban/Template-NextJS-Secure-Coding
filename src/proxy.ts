@@ -4,7 +4,7 @@ import {
   GUEST_ONLY_ROUTES,
   PROTECTED_ROUTE_PREFIXES,
   ROUTES,
-  SESSION_HINT_COOKIE,
+  SESSION_HINT_COOKIES,
 } from './config/routes';
 import { routing } from './i18n/routing';
 import { buildContentSecurityPolicy, generateNonce } from './lib/security/csp';
@@ -53,7 +53,7 @@ function getAuthRedirect(request: NextRequest): URL | null {
   }
 
   const path = `/${rest.join('/')}`;
-  const hasSession = request.cookies.has(SESSION_HINT_COOKIE);
+  const hasSession = SESSION_HINT_COOKIES.some((name) => request.cookies.has(name));
   const matches = (prefix: string) => path === prefix || path.startsWith(`${prefix}/`);
 
   if (!hasSession && PROTECTED_ROUTE_PREFIXES.some(matches)) {

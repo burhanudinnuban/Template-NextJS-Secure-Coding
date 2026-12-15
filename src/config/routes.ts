@@ -23,6 +23,6 @@ export const GUEST_ONLY_ROUTES = [ROUTES.login];
 /**
  * Cookie set by the backend while a session exists. It carries no secret and grants no
  * access — it only lets the proxy redirect quickly. Real authorization is always done
- * by the backend.
+ * by the backend. Over HTTPS the backend uses a browser-enforced prefix (__Host-/__Secure-).
  */
-export const SESSION_HINT_COOKIE = 'has_session';
+export const SESSION_HINT_COOKIES = ['__Host-has_session', '__Secure-has_session', 'has_session'];

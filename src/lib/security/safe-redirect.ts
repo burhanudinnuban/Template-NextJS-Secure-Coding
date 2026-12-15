@@ -2,14 +2,14 @@
  * Validates a redirect target taken from user input (e.g. `?next=/files`).
  *
  * Only same-site relative paths are allowed, which prevents OPEN REDIRECT attacks such as
- * `?next=https://evil.example`, `?next=//evil.example` or `?next=/\evil.example`.
+ * `?next=https://evil.example`, `?next=//evil.example`, `?next=/\evil.example` or tricks
+ * that only become `//evil.example` after normalisation (`/.//evil.example`).
  */
 export function getSafeRedirectPath(value: unknown, fallback: string): string {
   if (typeof value !== 'string' || value.length === 0 || value.length > 2048) {
     return fallback;
   }
-  // Must be an absolute path on this site — not protocol-relative, no backslashes.
-  if (!value.startsWith('/') || value.startsWith('//') || value.includes('\\')) {
+  if (!isSafeRelativePath(value)) {
     return fallback;
   }
   // Reject control characters (header/URL injection).
@@ -22,8 +22,15 @@ export function getSafeRedirectPath(value: unknown, fallback: string): string {
     if (url.origin !== base) {
       return fallback;
     }
-    return `${url.pathname}${url.search}${url.hash}`;
+    const normalised = `${url.pathname}${url.search}${url.hash}`;
+    // Check AGAIN after normalisation: "/a/..//evil.example" becomes "//evil.example".
+    return isSafeRelativePath(normalised) ? normalised : fallback;
   } catch {
     return fallback;
   }
+}
+
+/** Absolute path on this site — not protocol-relative, no backslashes. */
+export function isSafeRelativePath(path: string): boolean {
+  return path.startsWith('/') && !path.startsWith('//') && !path.includes('\\');
 }

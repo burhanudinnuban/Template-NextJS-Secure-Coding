@@ -80,7 +80,8 @@ export const ${camel}Api = {
 };
 `,
 
-  [join(featureDir, 'slice.ts')]: `import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
+  [join(featureDir, 'slice.ts')]:
+    `import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ApiError, Paginated, PaginationMeta } from '@/lib/http/types';
 import { signedOut } from '../auth/slice';
 import type { ${item}, ${pascal}Query } from './types';
@@ -290,12 +291,28 @@ insertAtMarker(
   '  // <generator:navigation>',
   `  { labelKey: '${camel}', href: '/${name}'${adminOnly ? ", roles: ['admin']" : ''} },`,
 );
-insertAtMarker(join(SRC, 'config', 'routes.ts'), '  // <generator:protected-routes>', `  '/${name}',`);
+insertAtMarker(
+  join(SRC, 'config', 'routes.ts'),
+  '  // <generator:protected-routes>',
+  `  '/${name}',`,
+);
 
 // ---------- Translations ----------
 const translations = {
-  id: { subtitle: `Daftar ${title.toLowerCase()}.`, caption: `Daftar ${title}`, name: 'Nama', createdAt: 'Dibuat', empty: 'Belum ada data.' },
-  en: { subtitle: `List of ${title.toLowerCase()}.`, caption: `${title} list`, name: 'Name', createdAt: 'Created', empty: 'No data yet.' },
+  id: {
+    subtitle: `Daftar ${title.toLowerCase()}.`,
+    caption: `Daftar ${title}`,
+    name: 'Nama',
+    createdAt: 'Dibuat',
+    empty: 'Belum ada data.',
+  },
+  en: {
+    subtitle: `List of ${title.toLowerCase()}.`,
+    caption: `${title} list`,
+    name: 'Name',
+    createdAt: 'Created',
+    empty: 'No data yet.',
+  },
 };
 for (const [locale, text] of Object.entries(translations)) {
   const file = join(SRC, 'i18n', 'messages', `${locale}.json`);
@@ -311,7 +328,14 @@ for (const [locale, text] of Object.entries(translations)) {
 
 spawnSync(
   process.execPath,
-  [join(ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs'), '--write', featureDir, pageDir, '--log-level', 'warn'],
+  [
+    join(ROOT, 'node_modules', 'prettier', 'bin', 'prettier.cjs'),
+    '--write',
+    featureDir,
+    pageDir,
+    '--log-level',
+    'warn',
+  ],
   { cwd: ROOT, stdio: 'inherit' },
 );
 
@@ -321,12 +345,16 @@ console.log(`  ${relative(ROOT, pageDir)}`);
 console.log('\nNext steps:');
 console.log(`  1. Align src/features/${camel}/types.ts with the backend response DTO.`);
 console.log(`  2. Translate the "${camel}" namespace in src/i18n/messages/id.json and en.json.`);
-console.log(`  3. Add create/update/delete actions to slice.ts + saga.ts when needed (see features/users).`);
+console.log(
+  `  3. Add create/update/delete actions to slice.ts + saga.ts when needed (see features/users).`,
+);
 
 function insertAtMarker(file, marker, text) {
   const source = readFileSync(file, 'utf8');
   if (!source.includes(marker)) {
-    console.error(`Marker "${marker.trim()}" not found in ${relative(ROOT, file)} — register manually.`);
+    console.error(
+      `Marker "${marker.trim()}" not found in ${relative(ROOT, file)} — register manually.`,
+    );
     return;
   }
   writeFileSync(file, source.replace(marker, `${text}\n${marker}`));

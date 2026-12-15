@@ -21,6 +21,11 @@ describe('BFF proxy helpers', () => {
     expect(url?.toString()).toBe('http://backend:4000/api/v1/files/a%20b?page=2');
   });
 
+  it('does not expose internal-only endpoints (health checks) to browsers', () => {
+    expect(buildBackendUrl('http://backend:4000', ['health', 'ready'], '')).toBeNull();
+    expect(buildBackendUrl('http://backend:4000', ['HEALTH', 'live'], '')).toBeNull();
+  });
+
   it('rejects dot segments (path traversal)', () => {
     expect(buildBackendUrl('http://backend:4000', ['v1', '..', 'admin'], '')).toBeNull();
     expect(buildBackendUrl('http://backend:4000', [], '')).toBeNull();

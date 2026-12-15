@@ -13,9 +13,11 @@ menunjukkan contoh nyatanya di kode.
 | **Pencurian token** | Token di cookie **HttpOnly**; tidak ada token di Redux/localStorage | backend + `lib/http/client.ts`; ESLint melarang `localStorage`/`sessionStorage` |
 | **CSRF** | Cookie SameSite + proteksi Fetch-Metadata backend; header `Sec-Fetch-*`/`Origin` diteruskan BFF | `lib/bff/backend-proxy.ts` |
 | **Clickjacking** | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | `proxy.ts`, `next.config.ts` |
-| **Open redirect** | Parameter `?next=` divalidasi: hanya path relatif situs sendiri | `lib/security/safe-redirect.ts` |
+| **Open redirect** | Parameter `?next=` divalidasi: hanya path relatif situs sendiri, dicek ulang setelah normalisasi & setelah prefix bahasa dibuang | `lib/security/safe-redirect.ts`, `i18n/utils.ts` |
 | **SSRF / kebocoran ke host lain** | axios `allowAbsoluteUrls: false`; BFF hanya ke `BACKEND_INTERNAL_URL`, segmen `..` ditolak | `lib/http/client.ts`, `lib/bff/backend-proxy.ts` |
-| **Spoofing IP** | BFF hanya meneruskan IP dari proxy tepercaya terdekat | `getClientIp()` |
+| **Spoofing IP** | BFF hanya meneruskan IP dari proxy tepercaya terdekat (Next.js wajib di belakang reverse proxy) | `getClientIp()` |
+| **Endpoint internal** | Health check backend tidak diteruskan BFF ke browser | `buildBackendUrl()` |
+| **Logout massal tak sengaja** | Refresh sesi diserialkan antar-tab (Web Locks) agar tidak terdeteksi sebagai pencurian token | `lib/http/client.ts` |
 | **Kebocoran rahasia** | Env server-only dipisah (`server-only`), `NEXT_PUBLIC_*` divalidasi & tidak berisi rahasia | `config/server-env.ts`, `config/env.ts` |
 | | Source map production dimatikan, header `X-Powered-By` dihapus | `next.config.ts` |
 | **Data user lain tertinggal** | Semua state fitur di-reset saat sign out | `extraReducers(signedOut)` di setiap slice |

@@ -58,8 +58,11 @@ const IP_PATTERN = /^[0-9a-f:.]{2,45}$/i;
  *
  * `X-Forwarded-For` can be forged by the client, so only the entry added by the nearest
  * trusted proxy is used: with `trustedHops = 1` (one load balancer / reverse proxy in front
- * of Next.js that appends the client address) that is the LAST entry. Without any proxy,
- * Next.js itself fills the header with the socket address.
+ * of Next.js that appends the client address) that is the LAST entry.
+ *
+ * DEPLOYMENT REQUIREMENT: Next.js must run behind a reverse proxy that sets/appends
+ * X-Forwarded-For. Next.js only fills the header itself when it is MISSING, so if Next.js is
+ * exposed directly, a client could choose its own IP (bypassing per-IP rate limits).
  */
 export function getClientIp(headers: Headers, trustedHops: number): string | null {
   const chain = (headers.get('x-forwarded-for') ?? '')
@@ -70,9 +73,18 @@ export function getClientIp(headers: Headers, trustedHops: number): string | nul
   return candidate && IP_PATTERN.test(candidate) ? candidate : null;
 }
 
+/**
+ * Backend paths that are NOT exposed to browsers. Health checks are for the orchestrator on
+ * the internal network; each readiness call pings the database, Redis and storage.
+ */
+const INTERNAL_ONLY_PREFIXES = ['health'];
+
 /** Builds the backend URL. Rejects dot segments so the path cannot escape `/api`. */
 export function buildBackendUrl(baseUrl: string, segments: string[], search: string): URL | null {
   if (segments.length === 0 || segments.some((s) => s === '' || s === '.' || s === '..')) {
+    return null;
+  }
+  if (INTERNAL_ONLY_PREFIXES.includes(segments[0]?.toLowerCase() ?? '')) {
     return null;
   }
   const path = segments.map((segment) => encodeURIComponent(segment)).join('/');
@@ -90,7 +102,7 @@ export async function proxyToBackend(request: NextRequest, segments: string[]): 
   const { BACKEND_INTERNAL_URL, BACKEND_PROXY_TIMEOUT_MS, BFF_TRUSTED_PROXY_HOPS } = getServerEnv();
   const target = buildBackendUrl(BACKEND_INTERNAL_URL, segments, request.nextUrl.search);
   if (!target) {
-    return errorResponse(400, 'BAD_REQUEST');
+    return errorResponse(404, 'NOT_FOUND');
   }
 
   const headers = pickHeaders(request.headers, FORWARDED_REQUEST_HEADERS);

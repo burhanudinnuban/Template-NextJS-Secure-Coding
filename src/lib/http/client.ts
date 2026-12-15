@@ -42,14 +42,26 @@ export function onSessionExpired(listener: Listener): () => void {
 
 let refreshInFlight: Promise<void> | null = null;
 
+/**
+ * Browser tabs share the session cookies. Two tabs refreshing at the same moment would
+ * send the same refresh token twice, which the backend treats as token theft (all sessions
+ * revoked). A Web Lock serialises refreshes across tabs: the second tab waits and then
+ * refreshes with the rotated cookie.
+ */
+function withCrossTabLock(task: () => Promise<void>): Promise<void> {
+  if (typeof navigator !== 'undefined' && 'locks' in navigator) {
+    return navigator.locks.request('auth-session-refresh', task);
+  }
+  return task();
+}
+
 function refreshSession(): Promise<void> {
-  // Single flight: 10 parallel 401s trigger exactly one refresh call.
-  refreshInFlight ??= http
-    .post('/auth/refresh')
-    .then(() => undefined)
-    .finally(() => {
-      refreshInFlight = null;
-    });
+  // Single flight: 10 parallel 401s in this tab trigger exactly one refresh call.
+  refreshInFlight ??= withCrossTabLock(async () => {
+    await http.post('/auth/refresh');
+  }).finally(() => {
+    refreshInFlight = null;
+  });
   return refreshInFlight;
 }
 
