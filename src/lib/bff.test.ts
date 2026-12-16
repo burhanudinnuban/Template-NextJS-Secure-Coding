@@ -66,7 +66,11 @@ describe('proxyToBackend', () => {
 
   it('forwards exactly one client address, taken from the nearest trusted proxy', async () => {
     const response = await proxyToBackend(
-      request({ 'x-forwarded-for': '1.1.1.1, 203.0.113.9', 'x-custom': 'dropped' }),
+      request({
+        'x-forwarded-for': '1.1.1.1, 203.0.113.9',
+        'x-custom': 'dropped',
+        'x-captcha': 'v1.solution',
+      }),
       ['v1', 'users'],
     );
 
@@ -75,6 +79,7 @@ describe('proxyToBackend', () => {
     const sent = new Headers(init?.headers);
     expect(sent.get('x-forwarded-for')).toBe('203.0.113.9');
     expect(sent.get('x-custom')).toBeNull();
+    expect(sent.get('x-captcha')).toBe('v1.solution');
   });
 
   it('fails closed when the client address is unknown (never sends the request as itself)', async () => {

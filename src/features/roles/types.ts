@@ -7,6 +7,8 @@ export interface Role {
   isSystem: boolean;
   /** `admin`: always holds every permission (its permissions cannot be edited). */
   grantsAllPermissions: boolean;
+  /** Members must use two-factor authentication (no permission until they enrol). */
+  mfaRequired: boolean;
   permissions: string[];
   userCount: number;
   createdAt: string;
@@ -25,6 +27,7 @@ export interface CreateRolePayload {
   name: string;
   description: string | null;
   permissions: string[];
+  mfaRequired: boolean;
 }
 
 export type UpdateRolePayload = Partial<Omit<CreateRolePayload, 'code'>>;

@@ -21,6 +21,8 @@ import {
   createSucceeded,
   deleteRequested,
   deleteSucceeded,
+  mfaResetRequested,
+  mfaResetSucceeded,
   editFailed,
   editRequested,
   editSucceeded,
@@ -103,6 +105,17 @@ export function* handleDelete(action: ReturnType<typeof deleteRequested>): SagaI
   }
 }
 
+export function* handleMfaReset(action: ReturnType<typeof mfaResetRequested>): SagaIterator {
+  try {
+    yield call(usersApi.resetMfa, action.payload);
+    yield put(mfaResetSucceeded(action.payload));
+    yield put(showSuccess('users.toast.mfaReset'));
+  } catch (error) {
+    yield put(actionFailed(action.payload));
+    yield put(showError(toApiError(error)));
+  }
+}
+
 export function* usersSaga(): SagaIterator {
   yield takeLatest(listRequested.type, loadUsers);
   yield takeLatest([pageChanged.type, roleFilterChanged.type], reload);
@@ -113,5 +126,6 @@ export function* usersSaga(): SagaIterator {
   yield takeLeading(createRequested.type, handleCreate);
   yield takeEvery(updateRequested.type, handleUpdate);
   yield takeEvery(deleteRequested.type, handleDelete);
+  yield takeEvery(mfaResetRequested.type, handleMfaReset);
   yield takeEvery([createSucceeded.type, deleteSucceeded.type], reload);
 }

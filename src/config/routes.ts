@@ -13,6 +13,9 @@ export const ROUTES = {
   files: '/files',
   profile: '/profile',
   ipWhitelist: '/ip-whitelist',
+  auditLogs: '/audit-logs',
+  analytics: '/analytics',
+  securityAlerts: '/security-alerts',
 } as const;
 
 /** Routes that require a session. The proxy redirects to the login page when there is none. */
@@ -24,6 +27,9 @@ export const PROTECTED_ROUTE_PREFIXES = [
   ROUTES.files,
   ROUTES.profile,
   ROUTES.ipWhitelist,
+  ROUTES.auditLogs,
+  ROUTES.analytics,
+  ROUTES.securityAlerts,
   // <generator:protected-routes>
 ];
 

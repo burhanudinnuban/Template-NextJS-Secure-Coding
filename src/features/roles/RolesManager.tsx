@@ -86,12 +86,16 @@ export function RolesManager() {
     {
       key: 'type',
       header: t('table.type'),
-      cell: (role) =>
-        role.isSystem ? (
-          <Badge tone="info">{t('type.system')}</Badge>
-        ) : (
-          <Badge>{t('type.custom')}</Badge>
-        ),
+      cell: (role) => (
+        <div className="flex flex-wrap gap-1">
+          {role.isSystem ? (
+            <Badge tone="info">{t('type.system')}</Badge>
+          ) : (
+            <Badge>{t('type.custom')}</Badge>
+          )}
+          {role.mfaRequired && <Badge tone="warning">{t('type.mfaRequired')}</Badge>}
+        </div>
+      ),
     },
     {
       key: 'permissions',

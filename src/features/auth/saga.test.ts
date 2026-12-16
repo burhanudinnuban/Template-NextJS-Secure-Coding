@@ -1,18 +1,28 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { call, put } from 'redux-saga/effects';
 import { toApiError } from '@/lib/api';
+import { withCaptcha } from '@/lib/captcha';
 import { authApi } from './api';
-import { handleLogin, handleLogout } from './saga';
+import { handleLogin, handleLogout, handleMfaEnable, handleMfaLogin } from './saga';
 import {
   authReducer,
   initialAuthState,
+  currentUserRefreshRequested,
   loginFailed,
+  loginMfaRequired,
   loginRequested,
   loginSucceeded,
+  mfaEnabled,
+  mfaEnableRequested,
+  mfaFlowReset,
+  mfaLoginCancelled,
+  mfaLoginFailed,
+  mfaLoginRequested,
+  mfaSetupStarted,
   resetPasswordRequested,
   signedOut,
 } from './slice';
-import type { CurrentUser } from './types';
+import type { CurrentUser, LoginPayload, LoginResult } from './types';
 
 const user: CurrentUser = {
   id: 'u1',
@@ -23,6 +33,9 @@ const user: CurrentUser = {
   isActive: true,
   preferredLanguage: 'id',
   lastLoginAt: null,
+  mfaEnabled: false,
+  mfaRequired: false,
+  mfaEnrollmentRequired: false,
   createdAt: '2026-01-01T00:00:00.000Z',
   updatedAt: '2026-01-01T00:00:00.000Z',
 };
@@ -32,7 +45,9 @@ describe('auth saga', () => {
   it('logs in: calls the API then stores the user', () => {
     const saga = handleLogin(loginRequested(credentials));
 
-    expect(saga.next().value).toEqual(call(authApi.login, credentials));
+    expect(saga.next().value).toEqual(
+      call(withCaptcha<LoginPayload, LoginResult>, authApi.login, credentials),
+    );
     expect(saga.next({ user, expiresIn: 900 }).value).toEqual(put(loginSucceeded(user)));
     expect(saga.next().done).toBe(true);
   });
@@ -58,6 +73,30 @@ describe('auth saga', () => {
     expect(toApiError(error)).toMatchObject({ code: 'AUTH_INVALID_CREDENTIALS', status: 401 });
   });
 
+  it('asks for the second factor when the login answers 202', () => {
+    const saga = handleLogin(loginRequested(credentials));
+    saga.next();
+
+    expect(saga.next({ mfaRequired: true, expiresIn: 300 }).value).toEqual(put(loginMfaRequired()));
+    expect(saga.next().done).toBe(true);
+  });
+
+  it('completes the sign-in with a code', () => {
+    const saga = handleMfaLogin(mfaLoginRequested({ code: '123456' }));
+
+    expect(saga.next().value).toEqual(call(authApi.verifyMfaLogin, { code: '123456' }));
+    expect(saga.next({ user, expiresIn: 900 }).value).toEqual(put(loginSucceeded(user)));
+  });
+
+  it('reloads permissions after MFA was enabled', () => {
+    const payload = { code: '123456', currentPassword: 'secret' };
+    const saga = handleMfaEnable(mfaEnableRequested(payload));
+
+    expect(saga.next().value).toEqual(call(authApi.mfaEnable, payload));
+    expect(saga.next(['AAAAA-BBBBB']).value).toEqual(put(mfaEnabled(['AAAAA-BBBBB'])));
+    expect(saga.next().value).toEqual(put(currentUserRefreshRequested()));
+  });
+
   it('signs out locally even if the logout request fails', () => {
     const saga = handleLogout();
     expect(saga.next().value).toEqual(call(authApi.logout));
@@ -69,6 +108,38 @@ describe('auth reducer', () => {
   it('never stores the password in the state', () => {
     const state = authReducer(initialAuthState, loginRequested(credentials));
     expect(JSON.stringify(state)).not.toContain('secret');
+  });
+
+  it('keeps the code step after a wrong code, returns to the password when the challenge ended', () => {
+    const pending = authReducer(initialAuthState, loginMfaRequired());
+    expect(pending.login.mfaPending).toBe(true);
+
+    const error = (code: string) => ({
+      code,
+      message: '',
+      status: 400,
+      requestId: null,
+      fieldErrors: [],
+    });
+    expect(
+      authReducer(pending, mfaLoginFailed(error('AUTH_MFA_INVALID_CODE'))).login.mfaPending,
+    ).toBe(true);
+    expect(
+      authReducer(pending, mfaLoginFailed(error('AUTH_MFA_CHALLENGE_EXPIRED'))).login.mfaPending,
+    ).toBe(false);
+    expect(authReducer(pending, mfaLoginCancelled()).login.mfaPending).toBe(false);
+  });
+
+  it('never keeps the MFA secret or the codes after the flow ends', () => {
+    const withSecret = authReducer(
+      initialAuthState,
+      mfaSetupStarted({ secret: 'JBSWY3DPEHPK3PXP', otpauthUri: 'otpauth://totp/x' }),
+    );
+    const enabled = authReducer(withSecret, mfaEnabled(['AAAAA-BBBBB']));
+    expect(enabled.mfa.setup).toBeNull();
+
+    const state = authReducer(enabled, mfaFlowReset());
+    expect(JSON.stringify(state)).not.toMatch(/JBSWY3DPEHPK3PXP|AAAAA-BBBBB/);
   });
 
   it('clears the user on sign out', () => {

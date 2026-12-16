@@ -8,10 +8,12 @@ import { Button } from '@/components/atoms';
 import { Alert, FormField, PasswordField } from '@/components/molecules';
 import { ROUTES } from '@/config/routes';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { prefetchCaptcha } from '@/lib/captcha';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { MfaLoginForm } from './MfaLoginForm';
 import { createLoginSchema, type LoginFormValues } from './schemas';
-import { loginRequested, selectAuthStatus, selectLoginState } from './slice';
+import { loginRequested, selectAuthStatus, selectCurrentUser, selectLoginState } from './slice';
 
 export interface LoginFormProps {
   /** Already validated by the page (see getSafeRedirectPath). */
@@ -25,7 +27,8 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
   const dispatch = useAppDispatch();
   const router = useRouter();
   const status = useAppSelector(selectAuthStatus);
-  const { submitting, error } = useAppSelector(selectLoginState);
+  const user = useAppSelector(selectCurrentUser);
+  const { submitting, error, mfaPending } = useAppSelector(selectLoginState);
   const errorMessage = useErrorMessage();
 
   const schema = useMemo(
@@ -41,11 +44,21 @@ export function LoginForm({ redirectTo }: LoginFormProps) {
     defaultValues: { email: '', password: '' },
   });
 
+  // Solve the proof-of-work CAPTCHA in the background while the user types.
+  useEffect(() => {
+    prefetchCaptcha();
+  }, []);
+
   useEffect(() => {
     if (status === 'authenticated') {
-      router.replace(redirectTo);
+      // A role requires MFA that is not set up yet: nothing else is usable before that.
+      router.replace(user?.mfaEnrollmentRequired ? ROUTES.profile : redirectTo);
     }
-  }, [status, redirectTo, router]);
+  }, [status, user?.mfaEnrollmentRequired, redirectTo, router]);
+
+  if (mfaPending) {
+    return <MfaLoginForm />;
+  }
 
   return (
     <form

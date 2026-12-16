@@ -7,6 +7,7 @@ import { useForm } from 'react-hook-form';
 import { Button } from '@/components/atoms';
 import { Alert, FormField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { prefetchCaptcha } from '@/lib/captcha';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { createForgotPasswordSchema, type ForgotPasswordFormValues } from './schemas';
 import { forgotPasswordRequested, passwordRecoveryReset, selectForgotPasswordState } from './slice';
@@ -24,6 +25,8 @@ export function ForgotPasswordForm() {
 
   useEffect(() => {
     dispatch(passwordRecoveryReset());
+    // Solve the proof-of-work CAPTCHA in the background while the user types.
+    prefetchCaptcha();
   }, [dispatch]);
 
   const schema = useMemo(

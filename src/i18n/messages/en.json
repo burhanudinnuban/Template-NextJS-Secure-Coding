@@ -92,6 +92,17 @@
       "highlight2": "Roles & menus managed directly by administrators",
       "highlight3": "Audit log for every important action",
       "copyright": "© {year} {appName}"
+    },
+    "mfa": {
+      "title": "Two-step verification",
+      "description": "Enter the 6-digit code from your authenticator app.",
+      "recoveryDescription": "Enter one of the recovery codes you saved when you turned on two-step verification. Each code works only once.",
+      "code": "Authenticator code",
+      "recoveryCode": "Recovery code",
+      "submit": "Verify",
+      "back": "Back",
+      "useApp": "Use the authenticator app",
+      "useRecoveryCode": "Use a recovery code"
     }
   },
   "dashboard": {
@@ -146,11 +157,14 @@
     },
     "status": {
       "active": "Active",
-      "inactive": "Inactive"
+      "inactive": "Inactive",
+      "mfa": "MFA",
+      "mfaHint": "Two-step verification is on"
     },
     "actions": {
       "activate": "Activate",
-      "deactivate": "Deactivate"
+      "deactivate": "Deactivate",
+      "resetMfa": "Reset MFA"
     },
     "roleFilter": "Filter by role",
     "allRoles": "All roles",
@@ -169,8 +183,11 @@
       "updated": "User changes saved.",
       "activated": "User activated.",
       "deactivated": "User deactivated.",
-      "deleted": "User deleted."
-    }
+      "deleted": "User deleted.",
+      "mfaReset": "The user's MFA was reset."
+    },
+    "resetMfaTitle": "Reset MFA of {name}?",
+    "resetMfaDescription": "Two-step verification of this user is turned off and all their sessions end. Only do this after verifying their identity (e.g. lost phone)."
   },
   "files": {
     "title": "Files",
@@ -239,6 +256,44 @@
     "toast": {
       "saved": "Profile saved.",
       "sessionRevoked": "Device signed out."
+    },
+    "mfa": {
+      "title": "Two-step verification (MFA)",
+      "subtitle": "An extra layer of security: after the password, enter a code from an authenticator app (Google Authenticator, Microsoft Authenticator and similar).",
+      "enabled": "On",
+      "disabled": "Off",
+      "requiredByRole": "Required for your role",
+      "enrollmentRequired": "Your role requires two-step verification. Until it is on, you have no access to other features.",
+      "noticeTitle": "Turn on two-step verification",
+      "noticeAction": "Turn it on in your profile",
+      "recoveryRemaining": "{count, plural, =0 {No recovery codes left — create new ones.} one {# recovery code left.} other {# recovery codes left.}}",
+      "enable": "Turn on",
+      "disable": "Turn off",
+      "regenerate": "Create new recovery codes",
+      "disableTitle": "Turn off two-step verification",
+      "regenerateTitle": "The old recovery codes will stop working.",
+      "cancel": "Cancel",
+      "code": "Code from the app",
+      "codeOrRecovery": "App code or recovery code",
+      "currentPassword": "Current password",
+      "setup": {
+        "scan": "1. Scan the QR code with your authenticator app.",
+        "qrLabel": "QR code for the authenticator app",
+        "manual": "Cannot scan? Enter this key manually:",
+        "submit": "Verify & turn on"
+      },
+      "recovery": {
+        "title": "Save your recovery codes",
+        "description": "These codes are shown only once. Keep them somewhere safe (e.g. a password manager). Each code can be used once if you lose your phone.",
+        "copy": "Copy",
+        "download": "Download .txt",
+        "done": "I have saved them"
+      },
+      "toast": {
+        "enabled": "Two-step verification is on. Other devices were signed out.",
+        "disabled": "Two-step verification turned off.",
+        "copied": "Recovery codes copied."
+      }
     }
   },
   "validation": {
@@ -254,7 +309,10 @@
     "minItems": "Select at least {min}.",
     "maxItems": "Select at most {max}.",
     "ipNetwork": "Enter a valid IP address or CIDR network, e.g. 203.0.113.10 or 10.20.0.0/16. Host bits must be zero; at most /8 (IPv4) or /32 (IPv6).",
-    "futureDate": "Choose a time in the future."
+    "futureDate": "Choose a time in the future.",
+    "mfaCode": "Enter 6 digits.",
+    "mfaCodeOrRecovery": "Enter a 6-digit code or a recovery code (ABCDE-FGHIJ).",
+    "recoveryCode": "Recovery code format: ABCDE-FGHIJ."
   },
   "errors": {
     "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
@@ -285,7 +343,8 @@
     "permissionCount": "{count, plural, =0 {No permissions} one {# permission} other {# permissions}}",
     "type": {
       "system": "System",
-      "custom": "Custom"
+      "custom": "Custom",
+      "mfaRequired": "MFA required"
     },
     "table": {
       "caption": "Roles",
@@ -309,7 +368,9 @@
       "allPermissions": "The Administrator role always holds every permission, including those of new modules. Its permissions cannot be edited.",
       "selectAll": "Select all",
       "notGrantable": "you do not hold this permission yourself",
-      "subtitle": "Choose the permissions this role has."
+      "subtitle": "Choose the permissions this role has.",
+      "mfaRequired": "Require two-step verification (MFA)",
+      "mfaRequiredHint": "Members of this role get no permission until they turn on MFA in their profile."
     },
     "searchPlaceholder": "Search roles…",
     "deleteTitle": "Delete role {name}?",
@@ -572,6 +633,282 @@
       "deleted": "IP removed from the list.",
       "activated": "Entry activated.",
       "deactivated": "Entry deactivated."
+    }
+  },
+  "auditLogs": {
+    "title": "Audit Trail",
+    "subtitle": "A record of every security-relevant action. Records cannot be changed or deleted, and are chained with an HMAC so tampering is detected.",
+    "integrity": {
+      "title": "Audit trail integrity",
+      "description": "Recompute the HMAC chain to make sure no record was changed, removed or inserted.",
+      "verify": "Verify integrity",
+      "validTitle": "The audit chain is intact",
+      "validBody": "{sealed} sealed records verified. {unsealed} older records are not sealed (written before this feature existed).",
+      "headHash": "Latest seal:",
+      "anchorHint": "Keep a copy of the latest seal somewhere else (e.g. a change ticket or WORM storage) so that removing the newest records is detected too.",
+      "brokenTitle": "The audit chain is broken",
+      "brokenBody": "Record number {seq} failed verification ({reason}). Report it to the security team and do not change anything in the database.",
+      "brokenUnknown": "The audit chain failed verification. Report it to the security team.",
+      "reason": {
+        "chain-link": "broken link: a previous record was removed or inserted",
+        "content": "the record was changed"
+      }
+    },
+    "filters": {
+      "title": "Filters",
+      "reset": "Reset filters",
+      "action": "Action",
+      "targetType": "Target type",
+      "targetId": "Target id",
+      "ip": "IP address",
+      "from": "From",
+      "to": "To",
+      "all": "All",
+      "actor": "Actor:",
+      "clearActor": "Clear the actor filter",
+      "exportHint": "The CSV export uses the filters above (at most 10,000 rows) and is itself recorded in the audit trail."
+    },
+    "actions": {
+      "export": "Export CSV",
+      "filterActor": "Show the activity of {name}",
+      "detail": "Details of the {action} record",
+      "detailShort": "Details"
+    },
+    "table": {
+      "caption": "Audit records",
+      "time": "Time",
+      "action": "Action",
+      "actor": "Actor",
+      "target": "Target",
+      "ip": "IP",
+      "sealed": "Seal",
+      "sealedYes": "Sealed",
+      "sealedNo": "Not sealed",
+      "system": "System / anonymous",
+      "deleted": "Deleted",
+      "empty": "No audit records yet"
+    },
+    "detail": {
+      "title": "Audit record",
+      "userAgent": "User agent",
+      "requestId": "Request ID",
+      "metadata": "Metadata",
+      "sealedYes": "Yes — part of the HMAC chain",
+      "sealedNo": "No — written before sealing existed"
+    },
+    "toast": {
+      "exported": "The audit trail CSV was downloaded."
+    }
+  },
+  "analytics": {
+    "title": "API Analytics",
+    "subtitle": "API traffic per endpoint: requests, errors and response times. Data is kept for the retention period.",
+    "range": {
+      "label": "Period",
+      "24h": "Last 24 hours",
+      "7d": "Last 7 days",
+      "30d": "Last 30 days"
+    },
+    "refresh": "Refresh",
+    "timezone": "Time zone: {timezone}",
+    "units": {
+      "ms": "{value} ms"
+    },
+    "kpi": {
+      "total": "Total requests",
+      "totalHint": "{total} requests in this period",
+      "serverErrors": "Server errors (5xx)",
+      "serverErrorsHint": "{server} server errors · {client} client errors (4xx)",
+      "p95": "p95 response time",
+      "p95Hint": "Average {avg}",
+      "clients": "Unique IP addresses",
+      "clientsHint": "{users} signed-in users"
+    },
+    "traffic": {
+      "title": "Requests per period",
+      "description": "Successful, client errors (4xx) and server errors (5xx).",
+      "success": "Successful",
+      "clientErrors": "Client errors (4xx)",
+      "serverErrors": "Server errors (5xx)",
+      "total": "Total"
+    },
+    "latency": {
+      "title": "Average response time",
+      "description": "In milliseconds. Periods without requests are left empty.",
+      "average": "Average"
+    },
+    "chart": {
+      "hint": "Hover over the chart, or focus it and use the arrow keys, to read the figures of a period.",
+      "showTable": "Show as a table",
+      "period": "Period"
+    },
+    "statusCodes": {
+      "title": "HTTP status codes",
+      "description": "Responses per status code."
+    },
+    "errorCodes": {
+      "title": "Top error codes",
+      "description": "Error codes from the API response envelope.",
+      "empty": "No errors in this period."
+    },
+    "endpoints": {
+      "title": "Top endpoints",
+      "endpoint": "Endpoint",
+      "unmatched": "(unknown)",
+      "total": "Requests",
+      "errors": "Errors 4xx / 5xx",
+      "avg": "Average",
+      "p95": "p95"
+    },
+    "clients": {
+      "ipsTitle": "Top IP addresses",
+      "usersTitle": "Top users",
+      "ip": "IP address",
+      "user": "User",
+      "unknownUser": "Unknown user",
+      "requests": "Requests",
+      "errors": "Errors",
+      "users": "Users",
+      "lastSeen": "Last seen"
+    },
+    "empty": "No data in this period yet."
+  },
+  "securityAlerts": {
+    "title": "Security Alerts",
+    "subtitle": "Suspicious patterns detected automatically (brute force, stolen tokens, bursts of denied requests and more). Follow up and resolve each alert.",
+    "severity": {
+      "critical": "Critical",
+      "high": "High",
+      "medium": "Medium",
+      "low": "Low"
+    },
+    "status": {
+      "open": "New",
+      "acknowledged": "Acknowledged",
+      "resolved": "Resolved"
+    },
+    "subjectType": {
+      "ip": "IP address",
+      "user": "User",
+      "account": "Account",
+      "system": "System"
+    },
+    "summary": {
+      "label": "Active alerts per severity",
+      "active": "active"
+    },
+    "filters": {
+      "status": "Status",
+      "severity": "Severity",
+      "allSeverities": "All severities",
+      "statusOption": {
+        "active": "Active (not resolved)",
+        "open": "New",
+        "acknowledged": "Acknowledged",
+        "resolved": "Resolved",
+        "all": "All"
+      }
+    },
+    "table": {
+      "caption": "Security alerts",
+      "severity": "Severity",
+      "rule": "Rule",
+      "subject": "Subject",
+      "occurrences": "Occurrences",
+      "lastSeen": "Last seen",
+      "status": "Status",
+      "empty": "No active alerts",
+      "emptyHint": "The detector watches every request and every audit record."
+    },
+    "actions": {
+      "handle": "Follow up",
+      "view": "View",
+      "openLabel": "Open the {rule} alert",
+      "acknowledge": "Mark as acknowledged",
+      "resolve": "Resolve",
+      "refresh": "Refresh"
+    },
+    "detail": {
+      "firstSeen": "First seen",
+      "handledBy": "Handled by",
+      "evidence": "Evidence",
+      "note": "Note",
+      "noteHint": "Optional, at most {max} characters. Never write passwords or secrets.",
+      "resolveHint": "A resolved alert cannot be reopened; new occurrences raise a new alert. Every change is recorded in the audit trail."
+    },
+    "rules": {
+      "auth": {
+        "brute-force": {
+          "name": "Password brute force",
+          "description": "Many wrong passwords from one IP address in a short time."
+        },
+        "password-spraying": {
+          "name": "Password spraying",
+          "description": "One IP address is trying passwords for many different accounts."
+        },
+        "account-locked": {
+          "name": "Account locked",
+          "description": "An account reached the sign-in attempt limit and is temporarily locked."
+        },
+        "mfa-brute-force": {
+          "name": "MFA code brute force",
+          "description": "Many wrong MFA codes for one user: the attacker probably knows the password already."
+        },
+        "token-reuse": {
+          "name": "Refresh token reused",
+          "description": "An already used refresh token came back (very likely stolen). All sessions of the user were ended automatically."
+        },
+        "recovery-code-used": {
+          "name": "Recovery code used",
+          "description": "A user signed in with an MFA recovery code (lost phone, or a stolen code). Check with the user."
+        }
+      },
+      "access": {
+        "denied-burst": {
+          "name": "Burst of denied requests (403)",
+          "description": "Many denied requests: probably probing for other users’ data or admin functions (BOLA/IDOR)."
+        }
+      },
+      "recon": {
+        "not-found-burst": {
+          "name": "Burst of 404 responses",
+          "description": "Many requests for endpoints or ids that do not exist from one address: enumeration/reconnaissance."
+        }
+      },
+      "network": {
+        "blocked-ip": {
+          "name": "Blocked IP keeps trying",
+          "description": "An address outside the IP allow-list repeatedly tries to reach the API."
+        }
+      },
+      "traffic": {
+        "rate-limited": {
+          "name": "Repeated rate limiting",
+          "description": "One address keeps exceeding the rate limit: automated traffic."
+        }
+      },
+      "system": {
+        "error-spike": {
+          "name": "Server error spike (5xx)",
+          "description": "Many server errors in a short time: an outage, or input that crashes the application."
+        }
+      },
+      "admin": {
+        "sensitive-change": {
+          "name": "Sensitive change",
+          "description": "Privileges, MFA or the IP allow-list were changed. Make sure the change was intended."
+        }
+      },
+      "files": {
+        "malware-upload": {
+          "name": "Malware upload",
+          "description": "The antivirus scan rejected a file uploaded by this user. The account or its device may be compromised."
+        }
+      }
+    },
+    "toast": {
+      "acknowledged": "The alert is marked as acknowledged.",
+      "resolved": "The alert is resolved."
     }
   }
 }

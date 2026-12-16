@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useMemo } from 'react';
 import { Controller, useForm } from 'react-hook-form';
 import { Button, Label } from '@/components/atoms';
-import { Alert, FormActions, FormField } from '@/components/molecules';
+import { Alert, CheckboxField, FormActions, FormField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { selectPermissionSet } from '../auth/slice';
@@ -46,6 +46,7 @@ export function RoleForm({ role, onCancel }: RoleFormProps) {
       name: role?.name ?? '',
       description: role?.description ?? '',
       permissions: role?.permissions ?? [],
+      mfaRequired: role?.mfaRequired ?? false,
     },
   });
 
@@ -63,8 +64,13 @@ export function RoleForm({ role, onCancel }: RoleFormProps) {
             : saveRequested({
                 id: role.id,
                 payload: permissionsLocked
-                  ? { name: values.name, description }
-                  : { name: values.name, description, permissions: values.permissions },
+                  ? { name: values.name, description, mfaRequired: values.mfaRequired }
+                  : {
+                      name: values.name,
+                      description,
+                      permissions: values.permissions,
+                      mfaRequired: values.mfaRequired,
+                    },
               }),
         );
       })}
@@ -97,6 +103,15 @@ export function RoleForm({ role, onCancel }: RoleFormProps) {
             autoComplete="off"
             error={errors.description?.message}
             {...register('description')}
+          />
+        </div>
+        <div className="tablet:col-span-2">
+          <CheckboxField
+            id="role-mfa-required"
+            tile
+            label={t('mfaRequired')}
+            hint={t('mfaRequiredHint')}
+            {...register('mfaRequired')}
           />
         </div>
       </div>

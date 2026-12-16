@@ -3,9 +3,13 @@ import type { ApiError } from '@/lib/api';
 import type {
   AuthStatus,
   ChangePasswordPayload,
+  ConfirmMfaPayload,
   CurrentUser,
   ForgotPasswordPayload,
   LoginPayload,
+  MfaCodePayload,
+  MfaSetup,
+  MfaStatus,
   ResetPasswordPayload,
   SignOutReason,
   UpdateProfilePayload,
@@ -23,7 +27,8 @@ export interface AuthState {
   user: CurrentUser | null;
   status: AuthStatus;
   signOutReason: SignOutReason | null;
-  login: FormState;
+  /** `mfaPending`: the password was accepted, the second factor is asked for. */
+  login: FormState & { mfaPending: boolean };
   changePassword: FormState;
   /** `switchLanguageTo`: the user just chose another preferred language -> switch the UI once. */
   profile: FormState & { switchLanguageTo: string | null };
@@ -35,20 +40,41 @@ export interface AuthState {
   };
   forgotPassword: FormState & { sent: boolean };
   resetPassword: FormState & { done: boolean };
+  /** Two-factor authentication of the signed-in user (profile page). */
+  mfa: FormState & {
+    status: MfaStatus | null;
+    loading: boolean;
+    /** Pending enrolment (QR code). Cleared when the setup ends or the card is left. */
+    setup: MfaSetup | null;
+    /** Shown ONCE after enabling / regenerating, cleared when dismissed. */
+    recoveryCodes: string[] | null;
+  };
 }
 
 const idleForm: FormState = { submitting: false, error: null };
+const idleLogin = { ...idleForm, mfaPending: false };
+const idleMfa: AuthState['mfa'] = {
+  ...idleForm,
+  status: null,
+  loading: false,
+  setup: null,
+  recoveryCodes: null,
+};
+
+/** The challenge is gone (expired, too many wrong codes, locked): start over with the password. */
+const CHALLENGE_ENDING_ERRORS = new Set(['AUTH_MFA_CHALLENGE_EXPIRED', 'AUTH_ACCOUNT_LOCKED']);
 
 export const initialAuthState: AuthState = {
   user: null,
   status: 'idle',
   signOutReason: null,
-  login: idleForm,
+  login: idleLogin,
   changePassword: idleForm,
   profile: { ...idleForm, switchLanguageTo: null },
   sessions: { items: [], loading: false, error: null, pendingIds: [] },
   forgotPassword: { ...idleForm, sent: false },
   resetPassword: { ...idleForm, done: false },
+  mfa: idleMfa,
 };
 
 /**
@@ -61,16 +87,32 @@ const authSlice = createSlice({
   reducers: {
     // The credentials only travel in the action — they are not written to the state.
     loginRequested(state, _action: PayloadAction<LoginPayload>) {
-      state.login = { submitting: true, error: null };
+      state.login = { submitting: true, error: null, mfaPending: false };
     },
     loginSucceeded(state, action: PayloadAction<CurrentUser>) {
       state.user = action.payload;
       state.status = 'authenticated';
       state.signOutReason = null;
-      state.login = idleForm;
+      state.login = idleLogin;
     },
     loginFailed(state, action: PayloadAction<ApiError>) {
-      state.login = { submitting: false, error: action.payload };
+      state.login = { submitting: false, error: action.payload, mfaPending: false };
+    },
+    loginMfaRequired(state) {
+      state.login = { submitting: false, error: null, mfaPending: true };
+    },
+    mfaLoginRequested(state, _action: PayloadAction<MfaCodePayload>) {
+      state.login = { submitting: true, error: null, mfaPending: true };
+    },
+    mfaLoginFailed(state, action: PayloadAction<ApiError>) {
+      state.login = {
+        submitting: false,
+        error: action.payload,
+        mfaPending: !CHALLENGE_ENDING_ERRORS.has(action.payload.code),
+      };
+    },
+    mfaLoginCancelled(state) {
+      state.login = idleLogin;
     },
 
     currentUserRequested(state) {
@@ -176,6 +218,57 @@ const authSlice = createSlice({
     resetPasswordFailed(state, action: PayloadAction<ApiError>) {
       state.resetPassword = { submitting: false, error: action.payload, done: false };
     },
+
+    // ----- Two-factor authentication (profile) -----
+    mfaStatusRequested(state) {
+      state.mfa.loading = true;
+    },
+    mfaStatusLoaded(state, action: PayloadAction<MfaStatus>) {
+      state.mfa.status = action.payload;
+      state.mfa.loading = false;
+    },
+    mfaStatusFailed(state, action: PayloadAction<ApiError>) {
+      state.mfa.loading = false;
+      state.mfa.error = action.payload;
+    },
+    mfaSetupRequested(state) {
+      state.mfa = { ...state.mfa, submitting: true, error: null, recoveryCodes: null };
+    },
+    mfaSetupStarted(state, action: PayloadAction<MfaSetup>) {
+      state.mfa = { ...state.mfa, submitting: false, setup: action.payload };
+    },
+    // The password and the code only travel in the action — they are not written to the state.
+    mfaEnableRequested(state, _action: PayloadAction<ConfirmMfaPayload>) {
+      state.mfa = { ...state.mfa, submitting: true, error: null };
+    },
+    mfaEnabled(state, action: PayloadAction<string[]>) {
+      state.mfa = { ...state.mfa, submitting: false, setup: null, recoveryCodes: action.payload };
+    },
+    mfaDisableRequested(state, _action: PayloadAction<ConfirmMfaPayload>) {
+      state.mfa = { ...state.mfa, submitting: true, error: null };
+    },
+    mfaDisabled(state) {
+      state.mfa = { ...state.mfa, submitting: false, recoveryCodes: null };
+    },
+    mfaRecoveryCodesRequested(state, _action: PayloadAction<ConfirmMfaPayload>) {
+      state.mfa = { ...state.mfa, submitting: true, error: null };
+    },
+    mfaRecoveryCodesIssued(state, action: PayloadAction<string[]>) {
+      state.mfa = { ...state.mfa, submitting: false, recoveryCodes: action.payload };
+    },
+    mfaActionFailed(state, action: PayloadAction<ApiError>) {
+      state.mfa = { ...state.mfa, submitting: false, error: action.payload };
+    },
+    /** Setup cancelled, recovery codes saved, or the profile page left: forget the secrets. */
+    mfaFlowReset(state) {
+      state.mfa = {
+        ...state.mfa,
+        submitting: false,
+        error: null,
+        setup: null,
+        recoveryCodes: null,
+      };
+    },
   },
 });
 
@@ -183,6 +276,10 @@ export const {
   loginRequested,
   loginSucceeded,
   loginFailed,
+  loginMfaRequired,
+  mfaLoginRequested,
+  mfaLoginFailed,
+  mfaLoginCancelled,
   currentUserRequested,
   currentUserRefreshRequested,
   currentUserLoaded,
@@ -209,6 +306,19 @@ export const {
   resetPasswordRequested,
   resetPasswordSucceeded,
   resetPasswordFailed,
+  mfaStatusRequested,
+  mfaStatusLoaded,
+  mfaStatusFailed,
+  mfaSetupRequested,
+  mfaSetupStarted,
+  mfaEnableRequested,
+  mfaEnabled,
+  mfaDisableRequested,
+  mfaDisabled,
+  mfaRecoveryCodesRequested,
+  mfaRecoveryCodesIssued,
+  mfaActionFailed,
+  mfaFlowReset,
 } = authSlice.actions;
 
 export const authReducer = authSlice.reducer;
@@ -226,6 +336,7 @@ export const selectProfileState = (state: RootState) => state.auth.profile;
 export const selectSessionsState = (state: RootState) => state.auth.sessions;
 export const selectForgotPasswordState = (state: RootState) => state.auth.forgotPassword;
 export const selectResetPasswordState = (state: RootState) => state.auth.resetPassword;
+export const selectMfaState = (state: RootState) => state.auth.mfa;
 
 export const selectPermissions = (state: RootState) =>
   state.auth.user?.permissions ?? NO_PERMISSIONS;

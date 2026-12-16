@@ -8,6 +8,7 @@ import {
   LogoutAllButton,
   ProfileCard,
   SessionsList,
+  TwoFactorCard,
 } from '@/features/auth';
 
 interface Props {
@@ -40,6 +41,10 @@ export default async function ProfilePage({ params }: Props) {
           <Card className="space-y-5">
             <CardHeader title={tPassword('title')} description={tPassword('subtitle')} />
             <ChangePasswordForm />
+          </Card>
+          <Card className="space-y-5">
+            <CardHeader title={t('mfa.title')} description={t('mfa.subtitle')} />
+            <TwoFactorCard />
           </Card>
           <Card className="space-y-5">
             <CardHeader

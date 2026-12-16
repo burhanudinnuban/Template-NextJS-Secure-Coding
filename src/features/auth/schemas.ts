@@ -81,3 +81,48 @@ export type ChangePasswordFormValues = z.infer<ReturnType<typeof createChangePas
 export type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordSchema>>;
 export type ResetPasswordFormValues = z.infer<ReturnType<typeof createResetPasswordSchema>>;
 export type ProfileFormValues = z.infer<ReturnType<typeof createProfileSchema>>;
+
+// ---------- Two-factor authentication ----------
+
+const TOTP_CODE = /^\d{6}$/;
+/** `ABCDE-FGHIJ` (base32, the dash and the case are optional). */
+const RECOVERY_CODE = /^[A-Za-z2-7]{5}-?[A-Za-z2-7]{5}$/;
+
+/** Spaces are allowed while typing (`123 456`) and removed before sending. */
+function mfaCodeSchema(t: ValidationTranslator, allowRecoveryCode: boolean) {
+  return z
+    .string()
+    .transform((value) => value.replace(/\s/g, ''))
+    .refine(
+      (value) => TOTP_CODE.test(value) || (allowRecoveryCode && RECOVERY_CODE.test(value)),
+      t(allowRecoveryCode ? 'mfaCodeOrRecovery' : 'mfaCode'),
+    );
+}
+
+/** Second sign-in step: either a code from the app or a recovery code. */
+export function createMfaLoginSchema(t: ValidationTranslator, recoveryCode: boolean) {
+  return z.object({
+    code: recoveryCode
+      ? z
+          .string()
+          .transform((value) => value.replace(/\s/g, ''))
+          .refine((value) => RECOVERY_CODE.test(value), t('recoveryCode'))
+      : mfaCodeSchema(t, false),
+  });
+}
+
+/** Changing MFA needs the password and a code (enabling: a code from the app only). */
+export function createConfirmMfaSchema(t: ValidationTranslator, allowRecoveryCode: boolean) {
+  return z.object({
+    code: mfaCodeSchema(t, allowRecoveryCode),
+    currentPassword: z
+      .string()
+      .min(1, t('required'))
+      .max(PASSWORD_MAX_LENGTH, t('maxLength', { max: PASSWORD_MAX_LENGTH })),
+  });
+}
+
+export type MfaLoginFormInput = z.input<ReturnType<typeof createMfaLoginSchema>>;
+export type MfaLoginFormValues = z.output<ReturnType<typeof createMfaLoginSchema>>;
+export type ConfirmMfaFormInput = z.input<ReturnType<typeof createConfirmMfaSchema>>;
+export type ConfirmMfaFormValues = z.output<ReturnType<typeof createConfirmMfaSchema>>;

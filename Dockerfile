@@ -32,7 +32,11 @@ ENV NODE_ENV=production \
     PORT=3000 \
     HOSTNAME=0.0.0.0
 WORKDIR /app
-RUN apk add --no-cache tini
+# The runtime only needs `node`: remove the package managers bundled with the base image
+# (smaller attack surface; their own dependencies are a common source of CVEs).
+RUN apk add --no-cache tini \
+ && rm -rf /usr/local/lib/node_modules /opt/yarn-* \
+    /usr/local/bin/npm /usr/local/bin/npx /usr/local/bin/corepack /usr/local/bin/yarn /usr/local/bin/yarnpkg
 
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static

@@ -74,9 +74,20 @@
   --accent: var(--color-brand-700);
   --accent-soft: var(--color-brand-50);
   --accent-line: var(--color-brand-200);
+  /*
+   * Chart series, in this fixed order (never cycled or re-ordered: the order is what keeps
+   * neighbouring series apart for colour-blind readers). Checked against both surfaces;
+   * slots 2-3 are below 3:1 on white, so charts always ship a legend and a table view.
+   */
+  --chart-1: #257de0;
+  --chart-2: #f47230;
+  --chart-3: #00b894;
   color-scheme: light;
 
   @variant dark {
+    --chart-1: #338ced;
+    --chart-2: #e76624;
+    --chart-3: #00a888;
     --canvas: #020617;
     --surface: #0f172a;
     --surface-muted: #162033;
@@ -108,6 +119,9 @@
   --color-accent: var(--accent);
   --color-accent-soft: var(--accent-soft);
   --color-accent-line: var(--accent-line);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
 }
 
 body {

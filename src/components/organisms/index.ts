@@ -10,6 +10,7 @@ export * from './FileDropzone';
 export * from './MobileMenu';
 export * from './Modal';
 export * from './Sidebar';
+export * from './TimeSeriesChart';
 export * from './Toaster';
 export * from './Topbar';
 export * from './TopNavigation';

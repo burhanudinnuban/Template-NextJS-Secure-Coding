@@ -115,6 +115,16 @@ const usersSlice = createSlice({
     deleteSucceeded(state, action: PayloadAction<string>) {
       removePending(state, action.payload);
     },
+    mfaResetRequested(state, action: PayloadAction<string>) {
+      state.pendingIds.push(action.payload);
+    },
+    mfaResetSucceeded(state, action: PayloadAction<string>) {
+      const user = state.items.find((item) => item.id === action.payload);
+      if (user) {
+        user.mfaEnabled = false;
+      }
+      removePending(state, action.payload);
+    },
     /** The error itself is shown as a toast by the saga. */
     actionFailed(state, action: PayloadAction<string>) {
       removePending(state, action.payload);
@@ -147,6 +157,8 @@ export const {
   updateSucceeded,
   deleteRequested,
   deleteSucceeded,
+  mfaResetRequested,
+  mfaResetSucceeded,
   actionFailed,
 } = usersSlice.actions;
 

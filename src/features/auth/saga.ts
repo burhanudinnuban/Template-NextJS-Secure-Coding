@@ -1,6 +1,7 @@
 import type { SagaIterator } from 'redux-saga';
 import { call, put, takeEvery, takeLatest, takeLeading } from 'redux-saga/effects';
 import { toApiError } from '@/lib/api';
+import { withCaptcha } from '@/lib/captcha';
 import { showError, showSuccess } from '../toast/slice';
 import { authApi } from './api';
 import {
@@ -12,8 +13,23 @@ import {
   forgotPasswordRequested,
   forgotPasswordSent,
   loginFailed,
+  loginMfaRequired,
   loginRequested,
   loginSucceeded,
+  mfaActionFailed,
+  mfaDisabled,
+  mfaDisableRequested,
+  mfaEnabled,
+  mfaEnableRequested,
+  mfaLoginFailed,
+  mfaLoginRequested,
+  mfaRecoveryCodesIssued,
+  mfaRecoveryCodesRequested,
+  mfaSetupRequested,
+  mfaSetupStarted,
+  mfaStatusFailed,
+  mfaStatusLoaded,
+  mfaStatusRequested,
   logoutAllRequested,
   logoutRequested,
   passwordChangeFailed,
@@ -32,14 +48,40 @@ import {
   sessionsRequested,
   signedOut,
 } from './slice';
-import type { AuthSession, CurrentUser, UserSession } from './types';
+import type {
+  AuthSession,
+  CurrentUser,
+  ForgotPasswordPayload,
+  LoginPayload,
+  LoginResult,
+  MfaSetup,
+  MfaStatus,
+  UserSession,
+} from './types';
 
 export function* handleLogin(action: ReturnType<typeof loginRequested>): SagaIterator {
   try {
-    const session: AuthSession = yield call(authApi.login, action.payload);
-    yield put(loginSucceeded(session.user));
+    const result: LoginResult = yield call(
+      withCaptcha<LoginPayload, LoginResult>,
+      authApi.login,
+      action.payload,
+    );
+    if ('mfaRequired' in result) {
+      yield put(loginMfaRequired());
+      return;
+    }
+    yield put(loginSucceeded(result.user));
   } catch (error) {
     yield put(loginFailed(toApiError(error)));
+  }
+}
+
+export function* handleMfaLogin(action: ReturnType<typeof mfaLoginRequested>): SagaIterator {
+  try {
+    const session: AuthSession = yield call(authApi.verifyMfaLogin, action.payload);
+    yield put(loginSucceeded(session.user));
+  } catch (error) {
+    yield put(mfaLoginFailed(toApiError(error)));
   }
 }
 
@@ -130,7 +172,7 @@ export function* handleForgotPassword(
   action: ReturnType<typeof forgotPasswordRequested>,
 ): SagaIterator {
   try {
-    yield call(authApi.forgotPassword, action.payload);
+    yield call(withCaptcha<ForgotPasswordPayload, void>, authApi.forgotPassword, action.payload);
     yield put(forgotPasswordSent());
   } catch (error) {
     yield put(forgotPasswordFailed(toApiError(error)));
@@ -148,6 +190,68 @@ export function* handleResetPassword(
   }
 }
 
+// ---------- Two-factor authentication (profile) ----------
+
+export function* handleLoadMfaStatus(): SagaIterator {
+  try {
+    const status: MfaStatus = yield call(authApi.mfaStatus);
+    yield put(mfaStatusLoaded(status));
+  } catch (error) {
+    yield put(mfaStatusFailed(toApiError(error)));
+  }
+}
+
+export function* handleMfaSetup(): SagaIterator {
+  try {
+    const setup: MfaSetup = yield call(authApi.mfaSetup);
+    yield put(mfaSetupStarted(setup));
+  } catch (error) {
+    yield put(mfaActionFailed(toApiError(error)));
+  }
+}
+
+/** Permissions may change with the MFA state (a role can require it): reload them. */
+function* afterMfaChange(): SagaIterator {
+  yield put(currentUserRefreshRequested());
+  yield put(mfaStatusRequested());
+}
+
+export function* handleMfaEnable(action: ReturnType<typeof mfaEnableRequested>): SagaIterator {
+  try {
+    const recoveryCodes: string[] = yield call(authApi.mfaEnable, action.payload);
+    yield put(mfaEnabled(recoveryCodes));
+    yield* afterMfaChange();
+    // The backend signed out every other session.
+    yield put(sessionsRequested());
+    yield put(showSuccess('profile.mfa.toast.enabled'));
+  } catch (error) {
+    yield put(mfaActionFailed(toApiError(error)));
+  }
+}
+
+export function* handleMfaDisable(action: ReturnType<typeof mfaDisableRequested>): SagaIterator {
+  try {
+    yield call(authApi.mfaDisable, action.payload);
+    yield put(mfaDisabled());
+    yield* afterMfaChange();
+    yield put(showSuccess('profile.mfa.toast.disabled'));
+  } catch (error) {
+    yield put(mfaActionFailed(toApiError(error)));
+  }
+}
+
+export function* handleMfaRecoveryCodes(
+  action: ReturnType<typeof mfaRecoveryCodesRequested>,
+): SagaIterator {
+  try {
+    const recoveryCodes: string[] = yield call(authApi.mfaRegenerateRecoveryCodes, action.payload);
+    yield put(mfaRecoveryCodesIssued(recoveryCodes));
+    yield put(mfaStatusRequested());
+  } catch (error) {
+    yield put(mfaActionFailed(toApiError(error)));
+  }
+}
+
 /**
  * Watchers.
  *  - takeLeading: ignores repeated submits while the first one is still running.
@@ -156,6 +260,12 @@ export function* handleResetPassword(
  */
 export function* authSaga(): SagaIterator {
   yield takeLeading(loginRequested.type, handleLogin);
+  yield takeLeading(mfaLoginRequested.type, handleMfaLogin);
+  yield takeLatest(mfaStatusRequested.type, handleLoadMfaStatus);
+  yield takeLeading(mfaSetupRequested.type, handleMfaSetup);
+  yield takeLeading(mfaEnableRequested.type, handleMfaEnable);
+  yield takeLeading(mfaDisableRequested.type, handleMfaDisable);
+  yield takeLeading(mfaRecoveryCodesRequested.type, handleMfaRecoveryCodes);
   yield takeLatest(currentUserRequested.type, handleLoadCurrentUser);
   yield takeLatest(currentUserRefreshRequested.type, handleRefreshCurrentUser);
   yield takeLeading(logoutRequested.type, handleLogout);

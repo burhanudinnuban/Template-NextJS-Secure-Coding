@@ -24,6 +24,8 @@ const FORWARDED_REQUEST_HEADERS = [
   'user-agent',
   'x-lang',
   'x-request-id',
+  // Proof-of-work CAPTCHA solution (lib/captcha.ts).
+  'x-captcha',
   // Needed by the backend's CSRF protection (Fetch Metadata / Origin check).
   'origin',
   'sec-fetch-site',

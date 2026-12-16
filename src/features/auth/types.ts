@@ -14,6 +14,8 @@ export interface User {
   isActive: boolean;
   preferredLanguage: string;
   lastLoginAt: string | null;
+  /** Two-factor authentication (authenticator app) is turned on. */
+  mfaEnabled: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -24,6 +26,10 @@ export interface User {
  */
 export interface CurrentUser extends User {
   permissions: string[];
+  /** One of the user's roles requires two-factor authentication. */
+  mfaRequired: boolean;
+  /** Required but not set up yet: NO permission until the user enrols (profile page). */
+  mfaEnrollmentRequired: boolean;
 }
 
 export interface LoginPayload {
@@ -53,6 +59,40 @@ export interface ResetPasswordPayload {
 export interface AuthSession {
   user: CurrentUser;
   expiresIn: number;
+}
+
+/**
+ * Login answered with 202: the password was right, now the second factor is needed. The
+ * challenge itself travels in an HttpOnly cookie (never visible to JavaScript).
+ */
+export interface MfaChallenge {
+  mfaRequired: true;
+  expiresIn: number;
+}
+
+export type LoginResult = AuthSession | MfaChallenge;
+
+/** A code from the authenticator app, or a recovery code. */
+export interface MfaCodePayload {
+  code: string;
+}
+
+/** Changes to two-factor authentication need the password AND a code. */
+export interface ConfirmMfaPayload extends MfaCodePayload {
+  currentPassword: string;
+}
+
+/** Mirrors `MfaStatusDto`. */
+export interface MfaStatus {
+  enabled: boolean;
+  required: boolean;
+  recoveryCodesRemaining: number;
+}
+
+/** Mirrors `MfaSetupDto`: shown as a QR code, kept only until the setup ends. */
+export interface MfaSetup {
+  secret: string;
+  otpauthUri: string;
 }
 
 /** An active sign-in of the current user (mirrors `SessionResponseDto`). */

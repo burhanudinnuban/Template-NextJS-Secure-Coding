@@ -6,6 +6,12 @@ const SENSITIVE_KEYS = new Set([
   'newPassword',
   'confirmPassword',
   'token',
+  // Two-factor authentication: TOTP secret, its QR payload, unused recovery codes.
+  // (Not `code`: that name is also used by error and role codes. A code sent to the backend
+  // is single use anyway.)
+  'secret',
+  'otpauthUri',
+  'recoveryCodes',
 ]);
 
 function redact(value: unknown): unknown {
@@ -29,4 +35,9 @@ function redact(value: unknown): unknown {
  */
 export function sanitizeAction<A extends Action>(action: A): A {
   return redact(action) as A;
+}
+
+/** Same for the state tree (the MFA setup secret and recovery codes live there briefly). */
+export function sanitizeState<S>(state: S): S {
+  return redact(state) as S;
 }

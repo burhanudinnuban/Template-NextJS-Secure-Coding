@@ -3,7 +3,7 @@ import createSagaMiddleware from 'redux-saga';
 import { uploadRequested } from '@/features/files/slice';
 import { rootReducer } from './root-reducer';
 import { rootSaga } from './root-saga';
-import { sanitizeAction } from './sanitize';
+import { sanitizeAction, sanitizeState } from './sanitize';
 
 /** Actions that intentionally carry non-serializable payloads (File objects). Never stored in state. */
 const NON_SERIALIZABLE_ACTIONS = [uploadRequested.type];
@@ -25,7 +25,10 @@ export function makeStore() {
         serializableCheck: { ignoredActions: NON_SERIALIZABLE_ACTIONS },
       }).concat(sagaMiddleware),
     // DevTools only in development, with credentials redacted.
-    devTools: process.env.NODE_ENV === 'development' ? { actionSanitizer: sanitizeAction } : false,
+    devTools:
+      process.env.NODE_ENV === 'development'
+        ? { actionSanitizer: sanitizeAction, stateSanitizer: sanitizeState }
+        : false,
   });
 
   sagaMiddleware.run(rootSaga);

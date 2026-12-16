@@ -92,6 +92,17 @@
       "highlight2": "Peran & menu diatur langsung oleh administrator",
       "highlight3": "Audit log untuk setiap aksi penting",
       "copyright": "© {year} {appName}"
+    },
+    "mfa": {
+      "title": "Verifikasi dua langkah",
+      "description": "Masukkan 6 digit kode dari aplikasi autentikator Anda.",
+      "recoveryDescription": "Masukkan salah satu kode pemulihan yang Anda simpan saat mengaktifkan verifikasi dua langkah. Setiap kode hanya bisa dipakai sekali.",
+      "code": "Kode autentikator",
+      "recoveryCode": "Kode pemulihan",
+      "submit": "Verifikasi",
+      "back": "Kembali",
+      "useApp": "Gunakan aplikasi autentikator",
+      "useRecoveryCode": "Gunakan kode pemulihan"
     }
   },
   "dashboard": {
@@ -146,11 +157,14 @@
     },
     "status": {
       "active": "Aktif",
-      "inactive": "Nonaktif"
+      "inactive": "Nonaktif",
+      "mfa": "MFA",
+      "mfaHint": "Verifikasi dua langkah aktif"
     },
     "actions": {
       "activate": "Aktifkan",
-      "deactivate": "Nonaktifkan"
+      "deactivate": "Nonaktifkan",
+      "resetMfa": "Reset MFA"
     },
     "roleFilter": "Filter peran",
     "allRoles": "Semua peran",
@@ -169,8 +183,11 @@
       "updated": "Perubahan pengguna disimpan.",
       "activated": "Pengguna diaktifkan.",
       "deactivated": "Pengguna dinonaktifkan.",
-      "deleted": "Pengguna dihapus."
-    }
+      "deleted": "Pengguna dihapus.",
+      "mfaReset": "MFA pengguna berhasil direset."
+    },
+    "resetMfaTitle": "Reset MFA {name}?",
+    "resetMfaDescription": "Verifikasi dua langkah pengguna ini dimatikan dan semua sesinya diakhiri. Lakukan hanya setelah identitasnya dipastikan (mis. ponsel hilang)."
   },
   "files": {
     "title": "Berkas",
@@ -239,6 +256,44 @@
     "toast": {
       "saved": "Profil berhasil disimpan.",
       "sessionRevoked": "Perangkat berhasil dikeluarkan."
+    },
+    "mfa": {
+      "title": "Verifikasi dua langkah (MFA)",
+      "subtitle": "Lapisan keamanan tambahan: setelah kata sandi, masukkan kode dari aplikasi autentikator (Google Authenticator, Microsoft Authenticator, dan sejenisnya).",
+      "enabled": "Aktif",
+      "disabled": "Nonaktif",
+      "requiredByRole": "Wajib untuk peran Anda",
+      "enrollmentRequired": "Peran Anda mewajibkan verifikasi dua langkah. Sampai diaktifkan, Anda belum mendapat akses ke fitur lain.",
+      "noticeTitle": "Aktifkan verifikasi dua langkah",
+      "noticeAction": "Aktifkan di halaman Profil",
+      "recoveryRemaining": "{count, plural, =0 {Tidak ada kode pemulihan tersisa — buat kode baru.} other {# kode pemulihan tersisa.}}",
+      "enable": "Aktifkan",
+      "disable": "Nonaktifkan",
+      "regenerate": "Buat ulang kode pemulihan",
+      "disableTitle": "Nonaktifkan verifikasi dua langkah",
+      "regenerateTitle": "Kode pemulihan lama tidak akan berlaku lagi.",
+      "cancel": "Batal",
+      "code": "Kode dari aplikasi",
+      "codeOrRecovery": "Kode aplikasi atau kode pemulihan",
+      "currentPassword": "Kata sandi saat ini",
+      "setup": {
+        "scan": "1. Pindai kode QR dengan aplikasi autentikator.",
+        "qrLabel": "Kode QR untuk aplikasi autentikator",
+        "manual": "Tidak bisa memindai? Masukkan kunci ini secara manual:",
+        "submit": "Verifikasi & aktifkan"
+      },
+      "recovery": {
+        "title": "Simpan kode pemulihan Anda",
+        "description": "Kode ini hanya ditampilkan sekali. Simpan di tempat aman (mis. pengelola kata sandi). Setiap kode bisa dipakai satu kali jika ponsel Anda hilang.",
+        "copy": "Salin",
+        "download": "Unduh .txt",
+        "done": "Sudah saya simpan"
+      },
+      "toast": {
+        "enabled": "Verifikasi dua langkah aktif. Perangkat lain telah dikeluarkan.",
+        "disabled": "Verifikasi dua langkah dinonaktifkan.",
+        "copied": "Kode pemulihan disalin."
+      }
     }
   },
   "validation": {
@@ -254,7 +309,10 @@
     "minItems": "Pilih minimal {min}.",
     "maxItems": "Pilih maksimal {max}.",
     "ipNetwork": "Masukkan alamat IP atau jaringan CIDR yang valid, mis. 203.0.113.10 atau 10.20.0.0/16. Bit host harus nol; paling luas /8 (IPv4) atau /32 (IPv6).",
-    "futureDate": "Pilih waktu di masa depan."
+    "futureDate": "Pilih waktu di masa depan.",
+    "mfaCode": "Masukkan 6 digit angka.",
+    "mfaCodeOrRecovery": "Masukkan 6 digit kode atau kode pemulihan (ABCDE-FGHIJ).",
+    "recoveryCode": "Format kode pemulihan: ABCDE-FGHIJ."
   },
   "errors": {
     "NETWORK_ERROR": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
@@ -285,7 +343,8 @@
     "permissionCount": "{count, plural, =0 {Tanpa hak akses} other {# hak akses}}",
     "type": {
       "system": "Sistem",
-      "custom": "Kustom"
+      "custom": "Kustom",
+      "mfaRequired": "Wajib MFA"
     },
     "table": {
       "caption": "Daftar peran",
@@ -309,7 +368,9 @@
       "allPermissions": "Peran Administrator selalu memiliki semua hak akses, termasuk hak akses modul baru. Hak aksesnya tidak dapat diubah.",
       "selectAll": "Pilih semua",
       "notGrantable": "Anda sendiri tidak memiliki hak akses ini",
-      "subtitle": "Pilih hak akses yang dimiliki peran ini."
+      "subtitle": "Pilih hak akses yang dimiliki peran ini.",
+      "mfaRequired": "Wajib verifikasi dua langkah (MFA)",
+      "mfaRequiredHint": "Anggota peran ini tidak mendapat izin apa pun sampai mengaktifkan MFA di profilnya."
     },
     "searchPlaceholder": "Cari peran…",
     "deleteTitle": "Hapus peran {name}?",
@@ -572,6 +633,282 @@
       "deleted": "IP dihapus dari daftar.",
       "activated": "Entri diaktifkan.",
       "deactivated": "Entri dinonaktifkan."
+    }
+  },
+  "auditLogs": {
+    "title": "Jejak Audit",
+    "subtitle": "Catatan setiap aksi yang berkaitan dengan keamanan. Catatan tidak dapat diubah atau dihapus, dan dirangkai dengan HMAC sehingga perubahan dapat dideteksi.",
+    "integrity": {
+      "title": "Integritas jejak audit",
+      "description": "Hitung ulang rantai HMAC untuk memastikan tidak ada catatan yang diubah, dihapus, atau disisipkan.",
+      "verify": "Verifikasi integritas",
+      "validTitle": "Rantai audit utuh",
+      "validBody": "{sealed} catatan tersegel lolos verifikasi. {unsealed} catatan lama belum tersegel (dibuat sebelum fitur ini ada).",
+      "headHash": "Hash terakhir:",
+      "anchorHint": "Simpan hash terakhir di tempat lain (mis. tiket perubahan atau penyimpanan WORM) agar penghapusan catatan terbaru juga dapat dideteksi.",
+      "brokenTitle": "Rantai audit rusak",
+      "brokenBody": "Catatan nomor {seq} gagal diverifikasi ({reason}). Laporkan ke tim keamanan dan jangan ubah apa pun di database.",
+      "brokenUnknown": "Rantai audit gagal diverifikasi. Laporkan ke tim keamanan.",
+      "reason": {
+        "chain-link": "rantai terputus: catatan sebelumnya dihapus atau disisipkan",
+        "content": "isi catatan diubah"
+      }
+    },
+    "filters": {
+      "title": "Filter",
+      "reset": "Reset filter",
+      "action": "Aksi",
+      "targetType": "Jenis target",
+      "targetId": "ID target",
+      "ip": "Alamat IP",
+      "from": "Dari",
+      "to": "Sampai",
+      "all": "Semua",
+      "actor": "Pelaku:",
+      "clearActor": "Hapus filter pelaku",
+      "exportHint": "Ekspor CSV memakai filter di atas (maksimal 10.000 baris) dan tercatat di jejak audit."
+    },
+    "actions": {
+      "export": "Ekspor CSV",
+      "filterActor": "Tampilkan aktivitas {name}",
+      "detail": "Detail catatan {action}",
+      "detailShort": "Detail"
+    },
+    "table": {
+      "caption": "Daftar catatan audit",
+      "time": "Waktu",
+      "action": "Aksi",
+      "actor": "Pelaku",
+      "target": "Target",
+      "ip": "IP",
+      "sealed": "Segel",
+      "sealedYes": "Tersegel",
+      "sealedNo": "Belum tersegel",
+      "system": "Sistem / anonim",
+      "deleted": "Dihapus",
+      "empty": "Belum ada catatan audit"
+    },
+    "detail": {
+      "title": "Detail catatan audit",
+      "userAgent": "User agent",
+      "requestId": "Request ID",
+      "metadata": "Metadata",
+      "sealedYes": "Ya — bagian dari rantai HMAC",
+      "sealedNo": "Tidak — dibuat sebelum penyegelan ada"
+    },
+    "toast": {
+      "exported": "File CSV jejak audit diunduh."
+    }
+  },
+  "analytics": {
+    "title": "Analitik API",
+    "subtitle": "Lalu lintas API per endpoint: jumlah permintaan, error, dan waktu respons. Data disimpan sesuai masa retensi.",
+    "range": {
+      "label": "Periode",
+      "24h": "24 jam terakhir",
+      "7d": "7 hari terakhir",
+      "30d": "30 hari terakhir"
+    },
+    "refresh": "Muat ulang",
+    "timezone": "Zona waktu: {timezone}",
+    "units": {
+      "ms": "{value} ms"
+    },
+    "kpi": {
+      "total": "Total permintaan",
+      "totalHint": "{total} permintaan pada periode ini",
+      "serverErrors": "Error server (5xx)",
+      "serverErrorsHint": "{server} error server · {client} error klien (4xx)",
+      "p95": "Waktu respons p95",
+      "p95Hint": "Rata-rata {avg}",
+      "clients": "Alamat IP unik",
+      "clientsHint": "{users} pengguna masuk"
+    },
+    "traffic": {
+      "title": "Permintaan per periode",
+      "description": "Berhasil, error klien (4xx), dan error server (5xx).",
+      "success": "Berhasil",
+      "clientErrors": "Error klien (4xx)",
+      "serverErrors": "Error server (5xx)",
+      "total": "Total"
+    },
+    "latency": {
+      "title": "Waktu respons rata-rata",
+      "description": "Dalam milidetik. Periode tanpa permintaan dibiarkan kosong.",
+      "average": "Rata-rata"
+    },
+    "chart": {
+      "hint": "Arahkan kursor ke grafik, atau fokuskan lalu gunakan tombol panah, untuk melihat angka per periode.",
+      "showTable": "Tampilkan sebagai tabel",
+      "period": "Periode"
+    },
+    "statusCodes": {
+      "title": "Kode status HTTP",
+      "description": "Jumlah respons per kode status."
+    },
+    "errorCodes": {
+      "title": "Kode error terbanyak",
+      "description": "Kode error dari envelope respons API.",
+      "empty": "Tidak ada error pada periode ini."
+    },
+    "endpoints": {
+      "title": "Endpoint teratas",
+      "endpoint": "Endpoint",
+      "unmatched": "(tidak dikenal)",
+      "total": "Permintaan",
+      "errors": "Error 4xx / 5xx",
+      "avg": "Rata-rata",
+      "p95": "p95"
+    },
+    "clients": {
+      "ipsTitle": "Alamat IP teratas",
+      "usersTitle": "Pengguna teratas",
+      "ip": "Alamat IP",
+      "user": "Pengguna",
+      "unknownUser": "Pengguna tidak dikenal",
+      "requests": "Permintaan",
+      "errors": "Error",
+      "users": "Pengguna",
+      "lastSeen": "Terakhir terlihat"
+    },
+    "empty": "Belum ada data pada periode ini."
+  },
+  "securityAlerts": {
+    "title": "Peringatan Keamanan",
+    "subtitle": "Pola mencurigakan yang terdeteksi otomatis (brute force, token dicuri, lonjakan akses ditolak, dan lainnya). Tindak lanjuti lalu selesaikan setiap peringatan.",
+    "severity": {
+      "critical": "Kritis",
+      "high": "Tinggi",
+      "medium": "Sedang",
+      "low": "Rendah"
+    },
+    "status": {
+      "open": "Baru",
+      "acknowledged": "Ditindaklanjuti",
+      "resolved": "Selesai"
+    },
+    "subjectType": {
+      "ip": "Alamat IP",
+      "user": "Pengguna",
+      "account": "Akun",
+      "system": "Sistem"
+    },
+    "summary": {
+      "label": "Peringatan aktif per tingkat",
+      "active": "aktif"
+    },
+    "filters": {
+      "status": "Status",
+      "severity": "Tingkat",
+      "allSeverities": "Semua tingkat",
+      "statusOption": {
+        "active": "Aktif (belum selesai)",
+        "open": "Baru",
+        "acknowledged": "Ditindaklanjuti",
+        "resolved": "Selesai",
+        "all": "Semua"
+      }
+    },
+    "table": {
+      "caption": "Daftar peringatan keamanan",
+      "severity": "Tingkat",
+      "rule": "Aturan",
+      "subject": "Subjek",
+      "occurrences": "Kejadian",
+      "lastSeen": "Terakhir terlihat",
+      "status": "Status",
+      "empty": "Tidak ada peringatan aktif",
+      "emptyHint": "Detektor memantau setiap permintaan dan catatan audit."
+    },
+    "actions": {
+      "handle": "Tindak lanjuti",
+      "view": "Lihat",
+      "openLabel": "Buka peringatan {rule}",
+      "acknowledge": "Tandai ditindaklanjuti",
+      "resolve": "Selesaikan",
+      "refresh": "Muat ulang"
+    },
+    "detail": {
+      "firstSeen": "Pertama terlihat",
+      "handledBy": "Ditangani oleh",
+      "evidence": "Bukti",
+      "note": "Catatan",
+      "noteHint": "Opsional, maksimal {max} karakter. Jangan tulis kata sandi atau data rahasia.",
+      "resolveHint": "Peringatan yang sudah selesai tidak dapat dibuka lagi; kejadian baru akan membuat peringatan baru. Setiap perubahan tercatat di jejak audit."
+    },
+    "rules": {
+      "auth": {
+        "brute-force": {
+          "name": "Brute force kata sandi",
+          "description": "Banyak kata sandi salah dari satu alamat IP dalam waktu singkat."
+        },
+        "password-spraying": {
+          "name": "Password spraying",
+          "description": "Satu alamat IP mencoba kata sandi untuk banyak akun berbeda."
+        },
+        "account-locked": {
+          "name": "Akun terkunci",
+          "description": "Sebuah akun mencapai batas percobaan masuk dan dikunci sementara."
+        },
+        "mfa-brute-force": {
+          "name": "Brute force kode MFA",
+          "description": "Banyak kode MFA salah untuk satu pengguna: penyerang kemungkinan sudah mengetahui kata sandinya."
+        },
+        "token-reuse": {
+          "name": "Refresh token dipakai ulang",
+          "description": "Refresh token yang sudah dipakai muncul lagi (kemungkinan dicuri). Semua sesi pengguna sudah diakhiri otomatis."
+        },
+        "recovery-code-used": {
+          "name": "Kode pemulihan dipakai",
+          "description": "Pengguna masuk dengan kode pemulihan MFA (ponsel hilang, atau kode dicuri). Pastikan dengan penggunanya."
+        }
+      },
+      "access": {
+        "denied-burst": {
+          "name": "Lonjakan akses ditolak (403)",
+          "description": "Banyak permintaan ditolak: kemungkinan mencoba data pengguna lain atau fungsi admin (BOLA/IDOR)."
+        }
+      },
+      "recon": {
+        "not-found-burst": {
+          "name": "Lonjakan 404",
+          "description": "Banyak permintaan ke endpoint atau ID yang tidak ada dari satu alamat: enumerasi/pengintaian."
+        }
+      },
+      "network": {
+        "blocked-ip": {
+          "name": "Alamat IP diblokir terus mencoba",
+          "description": "Alamat di luar IP whitelist berulang kali mencoba mengakses API."
+        }
+      },
+      "traffic": {
+        "rate-limited": {
+          "name": "Rate limit berulang",
+          "description": "Satu alamat berulang kali melewati batas laju permintaan: lalu lintas otomatis."
+        }
+      },
+      "system": {
+        "error-spike": {
+          "name": "Lonjakan error server (5xx)",
+          "description": "Banyak error server dalam waktu singkat: gangguan layanan, atau input yang membuat aplikasi crash."
+        }
+      },
+      "admin": {
+        "sensitive-change": {
+          "name": "Perubahan sensitif",
+          "description": "Hak akses, MFA, atau IP whitelist diubah. Pastikan perubahan ini memang disengaja."
+        }
+      },
+      "files": {
+        "malware-upload": {
+          "name": "Upload berisi malware",
+          "description": "Pemindaian antivirus menolak file yang diunggah pengguna ini. Akun atau perangkatnya mungkin sudah disusupi."
+        }
+      }
+    },
+    "toast": {
+      "acknowledged": "Peringatan ditandai sedang ditindaklanjuti.",
+      "resolved": "Peringatan diselesaikan."
     }
   }
 }

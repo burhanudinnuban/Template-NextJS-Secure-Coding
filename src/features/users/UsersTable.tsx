@@ -19,6 +19,7 @@ import {
   deleteRequested,
   editReset,
   listRequested,
+  mfaResetRequested,
   pageChanged,
   roleFilterChanged,
   searchChanged,
@@ -102,9 +103,16 @@ export function UsersTable() {
       key: 'status',
       header: t('table.status'),
       cell: (user) => (
-        <Badge tone={user.isActive ? 'success' : 'neutral'} dot>
-          {user.isActive ? t('status.active') : t('status.inactive')}
-        </Badge>
+        <div className="flex flex-wrap gap-1">
+          <Badge tone={user.isActive ? 'success' : 'neutral'} dot>
+            {user.isActive ? t('status.active') : t('status.inactive')}
+          </Badge>
+          {user.mfaEnabled && (
+            <Badge tone="info" title={t('status.mfaHint')}>
+              {t('status.mfa')}
+            </Badge>
+          )}
+        </div>
       ),
     },
     {
@@ -157,6 +165,22 @@ export function UsersTable() {
                 >
                   <Icon name="power" size={16} />
                 </Button>
+                {user.mfaEnabled && (
+                  <ConfirmButton
+                    size="sm"
+                    variant="ghost"
+                    iconOnly
+                    aria-label={`${t('actions.resetMfa')}: ${user.fullName}`}
+                    title={t('actions.resetMfa')}
+                    disabled={pending}
+                    confirmTitle={t('resetMfaTitle', { name: user.fullName })}
+                    confirmDescription={t('resetMfaDescription')}
+                    confirmLabel={t('actions.resetMfa')}
+                    onConfirm={() => dispatch(mfaResetRequested(user.id))}
+                  >
+                    <Icon name="key" size={16} />
+                  </ConfirmButton>
+                )}
               </>
             )}
             {canDelete && (

@@ -21,4 +21,9 @@ export const usersApi = {
   remove: async (id: string): Promise<void> => {
     await http.delete(userPath(id));
   },
+
+  /** Turns off the user's two-factor authentication (lost phone); signs them out everywhere. */
+  resetMfa: async (id: string): Promise<void> => {
+    await http.post(`${userPath(id)}/mfa/reset`);
+  },
 };

@@ -19,6 +19,12 @@ import { usersReducer } from './users/slice';
 import { usersSaga } from './users/saga';
 import { ipWhitelistReducer } from './ipWhitelist/slice';
 import { ipWhitelistSaga } from './ipWhitelist/saga';
+import { auditLogsReducer } from './auditLogs/slice';
+import { auditLogsSaga } from './auditLogs/saga';
+import { analyticsReducer } from './analytics/slice';
+import { analyticsSaga } from './analytics/saga';
+import { securityAlertsReducer } from './securityAlerts/slice';
+import { securityAlertsSaga } from './securityAlerts/saga';
 // <generator:imports>
 
 export const featureReducers = {
@@ -30,6 +36,9 @@ export const featureReducers = {
   files: filesReducer,
   toast: toastReducer,
   ipWhitelist: ipWhitelistReducer,
+  auditLogs: auditLogsReducer,
+  analytics: analyticsReducer,
+  securityAlerts: securityAlertsReducer,
   // <generator:reducers>
 };
 
@@ -41,5 +50,8 @@ export const featureSagas = [
   menusSaga,
   filesSaga,
   ipWhitelistSaga,
+  auditLogsSaga,
+  analyticsSaga,
+  securityAlertsSaga,
   // <generator:sagas>
 ];

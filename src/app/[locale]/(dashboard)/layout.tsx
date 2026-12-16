@@ -4,7 +4,7 @@ import { Show } from '@/components/atoms';
 import { LanguageSwitcher, ThemeSwitcher } from '@/components/molecules';
 import { DashboardTemplate } from '@/components/templates';
 import { env } from '@/config/env';
-import { AuthGuard, UserMenu } from '@/features/auth';
+import { AuthGuard, MfaEnrollmentNotice, UserMenu } from '@/features/auth';
 import { MainNavigation } from '@/features/navigation';
 
 interface DashboardLayoutProps {
@@ -35,6 +35,7 @@ export default async function DashboardLayout({ children, params }: DashboardLay
           </>
         }
       >
+        <MfaEnrollmentNotice />
         {children}
       </DashboardTemplate>
     </AuthGuard>

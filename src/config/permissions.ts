@@ -19,6 +19,8 @@ export const PERMISSIONS = {
   audit: { read: 'audit.read' },
   integrations: { read: 'integrations.read' },
   ipWhitelist: { read: 'ip-whitelist.read', manage: 'ip-whitelist.manage' },
+  analytics: { read: 'analytics.read' },
+  securityAlerts: { read: 'security-alerts.read', manage: 'security-alerts.manage' },
   // <generator:permissions>
 } as const;
 

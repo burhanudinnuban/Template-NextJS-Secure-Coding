@@ -23,6 +23,7 @@ export function createRoleSchema(t: ValidationTranslator) {
       .trim()
       .max(255, t('maxLength', { max: 255 })),
     permissions: z.array(z.string()).max(200),
+    mfaRequired: z.boolean(),
   });
 }
 
