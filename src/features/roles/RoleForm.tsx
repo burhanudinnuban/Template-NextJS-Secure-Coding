@@ -1,0 +1,132 @@
+'use client';
+
+import { zodResolver } from '@hookform/resolvers/zod';
+import { useTranslations } from 'next-intl';
+import { useMemo } from 'react';
+import { Controller, useForm } from 'react-hook-form';
+import { Button, Label } from '@/components/atoms';
+import { Alert, FormActions, FormField } from '@/components/molecules';
+import { useErrorMessage } from '@/hooks/useErrorMessage';
+import { useAppDispatch, useAppSelector } from '@/store/hooks';
+import { selectPermissionSet } from '../auth/slice';
+import { PermissionPicker } from './PermissionPicker';
+import { createRoleSchema, type RoleFormValues } from './schemas';
+import { saveRequested, selectRoleSaveState, selectRolesState } from './slice';
+import type { Role } from './types';
+
+export interface RoleFormProps {
+  /** `null` = create a new role. */
+  role: Role | null;
+  onCancel: () => void;
+}
+
+export function RoleForm({ role, onCancel }: RoleFormProps) {
+  const t = useTranslations('roles.form');
+  const tCommon = useTranslations('common');
+  const tValidation = useTranslations('validation');
+  const dispatch = useAppDispatch();
+  const errorMessage = useErrorMessage();
+  const { permissionGroups } = useAppSelector(selectRolesState);
+  const { submitting, error } = useAppSelector(selectRoleSaveState);
+  const grantable = useAppSelector(selectPermissionSet);
+
+  const schema = useMemo(
+    () => createRoleSchema((key, values) => tValidation(key, values)),
+    [tValidation],
+  );
+  const {
+    register,
+    control,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<RoleFormValues>({
+    resolver: zodResolver(schema),
+    defaultValues: {
+      code: role?.code ?? '',
+      name: role?.name ?? '',
+      description: role?.description ?? '',
+      permissions: role?.permissions ?? [],
+    },
+  });
+
+  const permissionsLocked = role?.grantsAllPermissions ?? false;
+
+  return (
+    <form
+      noValidate
+      className="space-y-5"
+      onSubmit={handleSubmit((values) => {
+        const description = values.description || null;
+        dispatch(
+          role === null
+            ? saveRequested({ id: null, payload: { ...values, description } })
+            : saveRequested({
+                id: role.id,
+                payload: permissionsLocked
+                  ? { name: values.name, description }
+                  : { name: values.name, description, permissions: values.permissions },
+              }),
+        );
+      })}
+    >
+      {error && <Alert variant="error">{errorMessage(error)}</Alert>}
+      <div className="grid gap-5 tablet:grid-cols-2">
+        <FormField
+          id="role-code"
+          label={t('code')}
+          hint={role ? t('codeLocked') : t('codeHint')}
+          required
+          disabled={role !== null}
+          autoComplete="off"
+          spellCheck={false}
+          error={errors.code?.message}
+          {...register('code')}
+        />
+        <FormField
+          id="role-name"
+          label={t('name')}
+          required
+          autoComplete="off"
+          error={errors.name?.message}
+          {...register('name')}
+        />
+        <div className="tablet:col-span-2">
+          <FormField
+            id="role-description"
+            label={t('description')}
+            autoComplete="off"
+            error={errors.description?.message}
+            {...register('description')}
+          />
+        </div>
+      </div>
+      <div className="space-y-2">
+        <Label>{t('permissions')}</Label>
+        {permissionsLocked ? (
+          <Alert variant="info">{t('allPermissions')}</Alert>
+        ) : (
+          <Controller
+            control={control}
+            name="permissions"
+            render={({ field }) => (
+              <PermissionPicker
+                groups={permissionGroups}
+                value={field.value}
+                onChange={field.onChange}
+                grantable={grantable}
+              />
+            )}
+          />
+        )}
+      </div>
+      <FormActions sticky>
+        <Button variant="secondary" onClick={onCancel}>
+          {tCommon('cancel')}
+        </Button>
+        <Button type="submit" loading={submitting}>
+          {tCommon('save')}
+        </Button>
+      </FormActions>
+    </form>
+  );
+}

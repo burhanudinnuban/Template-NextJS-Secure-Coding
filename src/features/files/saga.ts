@@ -1,10 +1,9 @@
 import { END, type EventChannel, eventChannel, type SagaIterator } from 'redux-saga';
 import { call, put, race, select, take, takeEvery, takeLatest } from 'redux-saga/effects';
-import { toApiError } from '@/lib/http/errors';
-import type { ApiError, Paginated } from '@/lib/http/types';
-import { saveBlob } from '@/lib/utils/download';
+import { type ApiError, type Paginated, toApiError } from '@/lib/api';
+import { saveBlob } from '@/lib/utils';
+import { showError, showSuccess } from '../toast/slice';
 import { filesApi } from './api';
-import { selectFilesQuery } from './selectors';
 import {
   actionFailed,
   deleteRequested,
@@ -15,6 +14,7 @@ import {
   listLoaded,
   listRequested,
   pageChanged,
+  selectFilesQuery,
   uploadCancelled,
   uploadFailed,
   uploadProgressed,
@@ -73,6 +73,7 @@ function* forwardUploadEvents(channel: EventChannel<UploadEvent>): SagaIterator 
       yield put(uploadProgressed(event.percent));
     } else if (event.type === 'success') {
       yield put(uploadSucceeded(event.file));
+      yield put(showSuccess('files.toast.uploaded'));
     } else {
       yield put(uploadFailed(event.error));
     }
@@ -98,7 +99,8 @@ export function* handleDownload(action: ReturnType<typeof downloadRequested>): S
     yield call(saveBlob, blob, fileName);
     yield put(downloadFinished(id));
   } catch (error) {
-    yield put(actionFailed({ id, error: toApiError(error) }));
+    yield put(actionFailed(id));
+    yield put(showError(toApiError(error)));
   }
 }
 
@@ -106,8 +108,10 @@ export function* handleDelete(action: ReturnType<typeof deleteRequested>): SagaI
   try {
     yield call(filesApi.remove, action.payload);
     yield put(deleteSucceeded(action.payload));
+    yield put(showSuccess('files.toast.deleted'));
   } catch (error) {
-    yield put(actionFailed({ id: action.payload, error: toApiError(error) }));
+    yield put(actionFailed(action.payload));
+    yield put(showError(toApiError(error)));
   }
 }
 

@@ -1,4 +1,4 @@
-import { isSafeRelativePath } from '@/lib/security/safe-redirect';
+import { isSafeRelativePath } from '@/lib/safe-url';
 import { routing } from './routing';
 
 /**

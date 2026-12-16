@@ -7,14 +7,23 @@
     "search": "Cari",
     "actions": "Aksi",
     "delete": "Hapus",
-    "confirm": "Yakin?",
     "requestId": "Request ID: {id}",
     "pagination": {
       "label": "Navigasi halaman",
       "summary": "Halaman {page} dari {totalPages} · {total} data",
       "previous": "Sebelumnya",
       "next": "Berikutnya"
-    }
+    },
+    "edit": "Ubah",
+    "save": "Simpan",
+    "cancel": "Batal",
+    "close": "Tutup",
+    "notifications": "Notifikasi",
+    "irreversible": "Tindakan ini tidak dapat dibatalkan.",
+    "showPassword": "Tampilkan kata sandi",
+    "hidePassword": "Sembunyikan kata sandi",
+    "noResults": "Tidak ada hasil",
+    "noResultsHint": "Coba kata kunci atau filter lain."
   },
   "language": {
     "label": "Bahasa",
@@ -24,16 +33,16 @@
   "nav": {
     "label": "Navigasi utama",
     "dashboard": "Dasbor",
-    "files": "Berkas",
-    "users": "Pengguna",
-    "profile": "Profil"
+    "profile": "Profil",
+    "external": "membuka tab baru",
+    "userMenu": "Menu akun",
+    "preferences": "Preferensi",
+    "openMenu": "Buka menu",
+    "closeMenu": "Tutup menu",
+    "sidebarFooter": "Standar secure coding"
   },
   "auth": {
     "logout": "Keluar",
-    "roles": {
-      "admin": "Administrator",
-      "user": "Pengguna"
-    },
     "login": {
       "title": "Masuk",
       "subtitle": "Gunakan akun yang diberikan administrator.",
@@ -43,7 +52,10 @@
       "notice": {
         "sessionExpired": "Sesi Anda telah berakhir. Silakan masuk kembali.",
         "passwordChanged": "Kata sandi berhasil diganti. Silakan masuk dengan kata sandi baru."
-      }
+      },
+      "forgotPassword": "Lupa kata sandi?",
+      "heading": "Selamat datang kembali",
+      "emailPlaceholder": "nama@perusahaan.co.id"
     },
     "changePassword": {
       "title": "Ganti kata sandi",
@@ -51,18 +63,62 @@
       "newPassword": "Kata sandi baru",
       "confirmPassword": "Ulangi kata sandi baru",
       "hint": "Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol.",
-      "submit": "Simpan kata sandi"
+      "submit": "Simpan kata sandi",
+      "subtitle": "Gunakan kata sandi yang kuat dan tidak dipakai di aplikasi lain."
+    },
+    "backToSite": "Kembali ke situs",
+    "forgotPassword": {
+      "title": "Lupa kata sandi",
+      "subtitle": "Masukkan email akun Anda. Kami akan mengirim tautan untuk membuat kata sandi baru.",
+      "email": "Email",
+      "submit": "Kirim tautan",
+      "sent": "Jika email tersebut terdaftar, tautan untuk membuat kata sandi baru telah dikirim. Tautan berlaku 30 menit dan hanya dapat dipakai sekali.",
+      "backToLogin": "Kembali ke halaman masuk",
+      "sentTitle": "Periksa email Anda"
+    },
+    "resetPassword": {
+      "title": "Buat kata sandi baru",
+      "subtitle": "Setelah berhasil, Anda akan keluar dari semua perangkat.",
+      "submit": "Simpan kata sandi baru",
+      "success": "Kata sandi berhasil diganti. Silakan masuk dengan kata sandi baru.",
+      "toLogin": "Masuk sekarang",
+      "invalidLink": "Tautan tidak valid atau sudah kedaluwarsa.",
+      "requestNew": "Minta tautan baru"
+    },
+    "panel": {
+      "title": "Satu fondasi aman untuk setiap aplikasi internal",
+      "subtitle": "Login aman, hak akses berbasis peran, dan struktur modular yang siap dikembangkan tim Anda.",
+      "highlight1": "Cookie HttpOnly, CSP ketat, dan perlindungan CSRF",
+      "highlight2": "Peran & menu diatur langsung oleh administrator",
+      "highlight3": "Audit log untuk setiap aksi penting",
+      "copyright": "© {year} {appName}"
     }
   },
   "dashboard": {
     "title": "Dasbor",
-    "subtitle": "Ringkasan akun Anda.",
+    "subtitle": "Berikut ringkasan akun dan akses Anda hari ini.",
     "welcome": "Selamat datang, {name}",
-    "email": "Email",
-    "role": "Peran",
-    "lastLogin": "Login terakhir",
-    "never": "Belum pernah",
-    "securityTip": "Tips keamanan: jangan bagikan kata sandi Anda dan selalu keluar setelah selesai menggunakan perangkat bersama."
+    "quickLinks": "Akses cepat",
+    "eyebrow": "Dasbor",
+    "manageProfile": "Kelola profil",
+    "quickLinksHint": "Halaman yang dapat Anda buka sesuai peran Anda.",
+    "noQuickLinks": "Belum ada menu untuk peran Anda.",
+    "stats": {
+      "roles": "Peran",
+      "permissions": "Hak akses",
+      "permissionsHint": "Dari semua peran Anda",
+      "lastLogin": "Login terakhir",
+      "never": "Belum pernah",
+      "memberSince": "Bergabung sejak",
+      "active": "Akun aktif"
+    },
+    "security": {
+      "title": "Tips keamanan",
+      "subtitle": "Lindungi akun Anda dan data perusahaan.",
+      "password": "Jangan bagikan kata sandi Anda kepada siapa pun, termasuk tim IT.",
+      "signOut": "Selalu keluar setelah memakai perangkat bersama.",
+      "sessions": "Periksa sesi aktif di halaman Profil dan keluarkan perangkat yang tidak dikenal."
+    }
   },
   "users": {
     "title": "Pengguna",
@@ -75,17 +131,18 @@
       "fullName": "Nama lengkap",
       "password": "Kata sandi awal",
       "passwordHint": "Sampaikan secara aman; pengguna wajib menggantinya setelah login.",
-      "role": "Peran",
       "submit": "Tambah pengguna",
-      "success": "Pengguna berhasil ditambahkan."
+      "roles": "Peran",
+      "rolesHint": "Kosongkan untuk memberi peran default (User). Hanya peran yang hak aksesnya Anda miliki yang dapat diberikan.",
+      "subtitle": "Akun baru langsung aktif dengan peran yang Anda pilih."
     },
     "table": {
       "caption": "Daftar pengguna",
       "name": "Nama",
-      "role": "Peran",
       "status": "Status",
       "lastLogin": "Login terakhir",
-      "empty": "Belum ada pengguna."
+      "empty": "Belum ada pengguna.",
+      "roles": "Peran"
     },
     "status": {
       "active": "Aktif",
@@ -94,6 +151,25 @@
     "actions": {
       "activate": "Aktifkan",
       "deactivate": "Nonaktifkan"
+    },
+    "roleFilter": "Filter peran",
+    "allRoles": "Semua peran",
+    "edit": {
+      "title": "Ubah pengguna: {name}",
+      "email": "Email",
+      "fullName": "Nama lengkap",
+      "roles": "Peran",
+      "isActive": "Akun aktif",
+      "isActiveHint": "Akun nonaktif tidak dapat masuk dan semua sesinya langsung dicabut."
+    },
+    "deleteTitle": "Hapus pengguna {name}?",
+    "deleteDescription": "Pengguna akan kehilangan akses dan semua sesinya diakhiri. Tindakan ini tidak dapat dibatalkan.",
+    "toast": {
+      "created": "Pengguna berhasil ditambahkan.",
+      "updated": "Perubahan pengguna disimpan.",
+      "activated": "Pengguna diaktifkan.",
+      "deactivated": "Pengguna dinonaktifkan.",
+      "deleted": "Pengguna dihapus."
     }
   },
   "files": {
@@ -110,8 +186,7 @@
     "upload": {
       "progress": "Mengunggah {name}… {percent}%",
       "progressLabel": "Progres unggah",
-      "cancel": "Batalkan",
-      "success": "Berkas berhasil diunggah."
+      "cancel": "Batalkan"
     },
     "table": {
       "caption": "Daftar berkas",
@@ -119,22 +194,65 @@
       "type": "Tipe",
       "size": "Ukuran",
       "uploadedAt": "Diunggah",
-      "empty": "Belum ada berkas."
+      "empty": "Belum ada berkas.",
+      "emptyHint": "Berkas yang Anda unggah akan tampil di sini."
     },
     "actions": {
       "download": "Unduh"
+    },
+    "uploadTitle": "Unggah berkas",
+    "uploadSubtitle": "Berkas diperiksa tipe dan ukurannya sebelum disimpan.",
+    "deleteTitle": "Hapus berkas {name}?",
+    "deleteDescription": "Berkas dihapus permanen dari penyimpanan. Tindakan ini tidak dapat dibatalkan.",
+    "toast": {
+      "uploaded": "Berkas berhasil diunggah.",
+      "deleted": "Berkas dihapus."
     }
   },
   "profile": {
     "title": "Profil",
-    "subtitle": "Pengaturan keamanan akun Anda."
+    "subtitle": "Kelola data akun, kata sandi, dan sesi login Anda.",
+    "edit": {
+      "title": "Data akun",
+      "fullName": "Nama lengkap",
+      "email": "Email",
+      "language": "Bahasa",
+      "submit": "Simpan perubahan",
+      "subtitle": "Nama dan bahasa yang dipakai di aplikasi.",
+      "emailHint": "Email hanya dapat diubah oleh administrator."
+    },
+    "sessions": {
+      "title": "Sesi aktif",
+      "subtitle": "Perangkat yang sedang login ke akun Anda. Keluarkan perangkat yang tidak Anda kenali, lalu ganti kata sandi.",
+      "caption": "Daftar sesi aktif",
+      "current": "Perangkat ini",
+      "revoke": "Keluarkan",
+      "logoutAll": "Keluar dari semua perangkat",
+      "empty": "Tidak ada sesi aktif.",
+      "logoutAllTitle": "Keluar dari semua perangkat?",
+      "logoutAllDescription": "Semua sesi, termasuk perangkat ini, akan diakhiri. Anda perlu login kembali."
+    },
+    "summary": {
+      "memberSince": "Bergabung sejak",
+      "lastLogin": "Login terakhir"
+    },
+    "toast": {
+      "saved": "Profil berhasil disimpan.",
+      "sessionRevoked": "Perangkat berhasil dikeluarkan."
+    }
   },
   "validation": {
     "required": "Wajib diisi.",
     "email": "Masukkan alamat email yang valid.",
     "maxLength": "Maksimal {max} karakter.",
     "passwordPolicy": "Minimal 12 karakter, berisi huruf besar, huruf kecil, angka, dan simbol.",
-    "passwordMismatch": "Kata sandi tidak sama."
+    "passwordMismatch": "Kata sandi tidak sama.",
+    "kebabCase": "Gunakan huruf kecil, angka, dan tanda hubung (contoh: site-manager).",
+    "menuPath": "Gunakan path seperti /laporan/bulanan atau URL https://.",
+    "min": "Minimal {min}.",
+    "max": "Maksimal {max}.",
+    "minItems": "Pilih minimal {min}.",
+    "maxItems": "Pilih maksimal {max}."
   },
   "errors": {
     "NETWORK_ERROR": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
@@ -147,12 +265,246 @@
     "notFound": {
       "title": "Halaman tidak ditemukan",
       "description": "Halaman yang Anda cari tidak ada atau telah dipindahkan.",
-      "back": "Kembali ke dasbor"
+      "back": "Kembali ke beranda"
     },
     "boundary": {
       "title": "Terjadi kesalahan",
       "description": "Maaf, halaman ini tidak dapat ditampilkan. Silakan coba lagi.",
       "retry": "Coba lagi"
     }
+  },
+  "roles": {
+    "title": "Peran & hak akses",
+    "subtitle": "Atur peran dan hak akses (permission) yang dimiliki setiap peran.",
+    "add": "Tambah peran",
+    "editTitle": "Ubah peran: {name}",
+    "allPermissions": "Semua hak akses",
+    "permissionCount": "{count, plural, =0 {Tanpa hak akses} other {# hak akses}}",
+    "type": {
+      "system": "Sistem",
+      "custom": "Kustom"
+    },
+    "table": {
+      "caption": "Daftar peran",
+      "name": "Peran",
+      "type": "Jenis",
+      "permissions": "Hak akses",
+      "users": "Pengguna",
+      "empty": "Belum ada peran."
+    },
+    "cannotDelete": {
+      "system": "Peran sistem tidak dapat dihapus.",
+      "inUse": "Masih dipakai pengguna. Lepaskan dulu dari semua pengguna."
+    },
+    "form": {
+      "code": "Kode",
+      "codeHint": "Huruf kecil, angka, dan tanda hubung. Contoh: site-manager. Tidak dapat diubah.",
+      "codeLocked": "Kode tidak dapat diubah.",
+      "name": "Nama",
+      "description": "Deskripsi",
+      "permissions": "Hak akses",
+      "allPermissions": "Peran Administrator selalu memiliki semua hak akses, termasuk hak akses modul baru. Hak aksesnya tidak dapat diubah.",
+      "selectAll": "Pilih semua",
+      "notGrantable": "Anda sendiri tidak memiliki hak akses ini",
+      "subtitle": "Pilih hak akses yang dimiliki peran ini."
+    },
+    "searchPlaceholder": "Cari peran…",
+    "deleteTitle": "Hapus peran {name}?",
+    "deleteDescription": "Pengguna dengan peran ini kehilangan hak aksesnya. Tindakan ini tidak dapat dibatalkan.",
+    "toast": {
+      "created": "Peran berhasil dibuat.",
+      "updated": "Perubahan peran disimpan.",
+      "deleted": "Peran dihapus."
+    }
+  },
+  "menus": {
+    "title": "Menu",
+    "subtitle": "Atur menu situs publik dan menu dasbor beserta siapa yang dapat melihatnya.",
+    "add": "Tambah menu",
+    "addTitle": "Tambah ke {area}",
+    "editTitle": "Ubah menu: {name}",
+    "group": "(grup)",
+    "areas": {
+      "public": {
+        "title": "Menu publik",
+        "description": "Tampil di header situs sebelum login, untuk semua pengunjung."
+      },
+      "dashboard": {
+        "title": "Menu dasbor",
+        "description": "Tampil di sidebar setelah login, sesuai peran dan hak akses pengguna."
+      }
+    },
+    "table": {
+      "menu": "Menu",
+      "path": "Tautan",
+      "visibility": "Terlihat oleh",
+      "status": "Status",
+      "empty": "Belum ada menu."
+    },
+    "visibility": {
+      "public": "Semua pengunjung",
+      "everyone": "Semua pengguna",
+      "nobody": "Belum ada peran",
+      "permissionHint": "Hanya untuk pengguna dengan hak akses ini"
+    },
+    "status": {
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "system": "Sistem"
+    },
+    "cannotDelete": {
+      "system": "Menu sistem tidak dapat dihapus (bisa dinonaktifkan).",
+      "children": "Hapus atau pindahkan dulu sub-menunya."
+    },
+    "form": {
+      "systemNotice": "Menu sistem: tautan, induk, dan hak akses wajibnya dikunci. Label, ikon, urutan, status, dan peran tetap dapat diubah.",
+      "publicNotice": "Menu publik selalu terlihat oleh semua pengunjung, jadi tidak dapat dibatasi per peran.",
+      "code": "Kode",
+      "codeHint": "Huruf kecil, angka, dan tanda hubung. Tidak dapat diubah.",
+      "codeLocked": "Kode tidak dapat diubah.",
+      "parent": "Induk",
+      "noParent": "— Menu utama —",
+      "parentHasChildren": "Menu ini punya sub-menu, jadi harus tetap menjadi menu utama.",
+      "labelId": "Label (Bahasa Indonesia)",
+      "labelEn": "Label (English)",
+      "path": "Tautan",
+      "pathHint": "Path internal seperti /laporan/bulanan, atau URL https://. Kosongkan untuk grup yang hanya berisi sub-menu.",
+      "icon": "Ikon",
+      "noIcon": "Tanpa ikon",
+      "sortOrder": "Urutan",
+      "sortOrderHint": "Angka kecil tampil lebih dulu.",
+      "isActive": "Aktif",
+      "visibility": "Siapa yang dapat melihat",
+      "visibleToAll": "Semua pengguna yang login",
+      "visibleToAllHint": "Jika dimatikan, hanya pengguna dengan salah satu peran di bawah.",
+      "roles": "Peran",
+      "requiredPermission": "Hak akses wajib",
+      "noPermission": "— Tidak ada —",
+      "requiredPermissionHint": "Menu hanya tampil bagi pengguna yang memiliki hak akses ini. Menyembunyikan menu bukan pengamanan: halaman tetap dilindungi backend."
+    },
+    "deleteTitle": "Hapus menu {name}?",
+    "deleteDescription": "Sub-menu di bawahnya ikut terhapus. Tindakan ini tidak dapat dibatalkan.",
+    "toast": {
+      "created": "Menu berhasil dibuat.",
+      "updated": "Perubahan menu disimpan.",
+      "deleted": "Menu dihapus."
+    }
+  },
+  "public": {
+    "nav": {
+      "label": "Menu situs",
+      "home": "Beranda",
+      "login": "Masuk",
+      "dashboard": "Buka dasbor",
+      "external": "membuka tab baru",
+      "menu": "Menu",
+      "closeMenu": "Tutup menu"
+    },
+    "home": {
+      "metaTitle": "Beranda",
+      "eyebrow": "Template aplikasi internal",
+      "title": "Fondasi aplikasi yang aman sejak baris pertama",
+      "subtitle": "Login aman, hak akses berbasis peran yang diatur langsung dari aplikasi, dan struktur modular yang mudah dikembangkan tim.",
+      "primaryCta": "Masuk ke aplikasi",
+      "secondaryCta": "Pelajari lebih lanjut",
+      "features": {
+        "title": "Yang sudah tersedia",
+        "security": {
+          "title": "Secure by default",
+          "description": "Cookie HttpOnly, CSP ketat, proteksi CSRF, rate limit, dan audit log untuk setiap aksi penting."
+        },
+        "access": {
+          "title": "Peran & menu dinamis",
+          "description": "Administrator membuat peran kustom, memilih hak aksesnya, dan mengatur menu tanpa deploy ulang."
+        },
+        "modular": {
+          "title": "Modular",
+          "description": "Satu fitur satu folder, generator modul, dan integrasi pihak ketiga lewat port & adapter."
+        },
+        "language": {
+          "title": "Multi bahasa",
+          "description": "Bahasa Indonesia dan English di frontend maupun pesan dari backend."
+        },
+        "subtitle": "Semua yang dibutuhkan aplikasi internal, sudah dikonfigurasi dengan aman.",
+        "devices": {
+          "title": "Responsif di semua perangkat",
+          "description": "Tampilan khusus untuk ponsel, tablet, dan desktop dari satu set komponen."
+        },
+        "theme": {
+          "title": "Mode terang & gelap",
+          "description": "Ikuti pengaturan sistem atau pilih sendiri; warna diatur dari satu tempat."
+        }
+      },
+      "stats": {
+        "owasp": {
+          "label": "Kontrol OWASP",
+          "value": "Top 10"
+        },
+        "audit": {
+          "label": "Audit dependensi",
+          "value": "0 celah"
+        },
+        "languages": {
+          "label": "Bahasa",
+          "value": "ID · EN"
+        }
+      },
+      "cta": {
+        "title": "Siap mulai?",
+        "subtitle": "Masuk dengan akun dari administrator untuk membuka dasbor Anda.",
+        "button": "Masuk sekarang"
+      }
+    },
+    "about": {
+      "title": "Tentang aplikasi",
+      "lead": "Template ini menjadi titik awal setiap aplikasi baru agar keamanan, struktur kode, dan cara kerja tim seragam.",
+      "principles": {
+        "title": "Prinsip",
+        "body": "Semua akses ditolak kecuali diizinkan secara eksplisit. Hak akses diperiksa di backend pada setiap request; tampilan hanya menyembunyikan yang memang tidak boleh diakses."
+      },
+      "standards": {
+        "title": "Standar",
+        "body": "Kontrol keamanan dipetakan ke OWASP Top 10 dan diperiksa otomatis lewat lint, test, dan audit dependency."
+      },
+      "extend": {
+        "title": "Mudah dikembangkan",
+        "body": "Modul dan integrasi baru dibuat dengan generator, lalu hak akses dan menunya diatur administrator dari aplikasi."
+      },
+      "eyebrow": "Tentang template"
+    },
+    "contact": {
+      "title": "Kontak",
+      "lead": "Butuh akun atau mengalami kendala? Hubungi tim pengelola aplikasi.",
+      "support": {
+        "title": "Dukungan",
+        "body": "Hubungi helpdesk TI internal dan sertakan Request ID dari pesan kesalahan jika ada."
+      },
+      "office": {
+        "title": "Kantor",
+        "body": "Sesuaikan informasi ini di src/i18n/messages."
+      },
+      "eyebrow": "Bantuan",
+      "hours": {
+        "title": "Jam layanan",
+        "body": "Senin–Jumat, 08.00–17.00 WIB."
+      }
+    },
+    "footerDescription": "{appName} dibangun di atas standar secure coding: aman sejak baris pertama dan mudah dikembangkan.",
+    "copyright": "© {year} {appName}. Seluruh hak cipta dilindungi.",
+    "footerNav": {
+      "explore": "Jelajahi",
+      "account": "Akun",
+      "home": "Beranda",
+      "about": "Tentang",
+      "contact": "Kontak",
+      "login": "Masuk",
+      "forgotPassword": "Lupa kata sandi"
+    }
+  },
+  "theme": {
+    "label": "Tema tampilan",
+    "light": "Terang",
+    "dark": "Gelap",
+    "system": "Ikuti sistem"
   }
 }

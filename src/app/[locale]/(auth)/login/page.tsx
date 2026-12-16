@@ -1,12 +1,10 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { Alert } from '@/components/molecules';
-import { AuthTemplate } from '@/components/templates';
-import { env } from '@/config/env';
+import { Alert, PageHeader } from '@/components/molecules';
 import { ROUTES } from '@/config/routes';
 import { LoginForm } from '@/features/auth';
 import { stripLocalePrefix } from '@/i18n/utils';
-import { getSafeRedirectPath } from '@/lib/security/safe-redirect';
+import { getSafeRedirectPath } from '@/lib/safe-url';
 
 interface LoginPageProps {
   params: Promise<{ locale: string }>;
@@ -14,6 +12,11 @@ interface LoginPageProps {
 }
 
 const first = (value: string | string[] | undefined) => (Array.isArray(value) ? value[0] : value);
+
+const NOTICES = {
+  'session-expired': 'notice.sessionExpired',
+  'password-changed': 'notice.passwordChanged',
+} as const;
 
 export async function generateMetadata({ params }: LoginPageProps): Promise<Metadata> {
   const { locale } = await params;
@@ -29,17 +32,14 @@ export default async function LoginPage({ params, searchParams }: LoginPageProps
   // `next` comes from the URL (user controlled) -> validate it (open redirect protection).
   const redirectTo = stripLocalePrefix(getSafeRedirectPath(first(query.next), ROUTES.dashboard));
   const reason = first(query.reason);
-  const notice =
-    reason === 'session-expired'
-      ? t('notice.sessionExpired')
-      : reason === 'password-changed'
-        ? t('notice.passwordChanged')
-        : null;
+  const noticeKey =
+    reason && Object.hasOwn(NOTICES, reason) ? NOTICES[reason as keyof typeof NOTICES] : null;
 
   return (
-    <AuthTemplate appName={env.appName} title={t('title')} subtitle={t('subtitle')}>
-      {notice && <Alert variant="info">{notice}</Alert>}
+    <div className="space-y-8">
+      <PageHeader title={t('heading')} subtitle={t('subtitle')} />
+      {noticeKey && <Alert variant="info">{t(noticeKey)}</Alert>}
       <LoginForm redirectTo={redirectTo} />
-    </AuthTemplate>
+    </div>
   );
 }

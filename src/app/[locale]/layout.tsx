@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
 import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { env } from '@/config/env';
+import { AppToaster } from '@/features/toast';
 import { routing } from '@/i18n/routing';
+import { parseThemePreference, THEME_COOKIE, themeClassName } from '@/lib/theme';
 import { StoreProvider } from '@/store/StoreProvider';
 import '../globals.css';
 
@@ -27,6 +30,14 @@ export async function generateMetadata({
   };
 }
 
+/** Browser chrome colour follows the light / dark theme. */
+export const viewport: Viewport = {
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#f8fafc' },
+    { media: '(prefers-color-scheme: dark)', color: '#020617' },
+  ],
+};
+
 export default async function LocaleLayout({ children, params }: LocaleLayoutProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) {
@@ -35,11 +46,17 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
   // Render every page per request: required by the per-request CSP nonce (see src/proxy.ts).
   await connection();
 
+  // Theme chosen by the user (allow-listed: "light" | "dark"); otherwise the OS decides.
+  const theme = parseThemePreference((await cookies()).get(THEME_COOKIE)?.value);
+
   return (
-    <html lang={locale}>
+    <html lang={locale} className={themeClassName(theme)} suppressHydrationWarning>
       <body>
         <NextIntlClientProvider>
-          <StoreProvider>{children}</StoreProvider>
+          <StoreProvider>
+            {children}
+            <AppToaster />
+          </StoreProvider>
         </NextIntlClientProvider>
       </body>
     </html>

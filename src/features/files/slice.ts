@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { ApiError, Paginated, PaginationMeta } from '@/lib/http/types';
+import type { ApiError, Paginated, PaginationMeta } from '@/lib/api';
 import { signedOut } from '../auth/slice';
 import type { FilesQuery, StoredFile, UploadStatus } from './types';
+import type { RootState } from '@/store';
 
 export interface FilesState {
   items: StoredFile[];
@@ -16,7 +17,6 @@ export interface FilesState {
     error: ApiError | null;
   };
   pendingIds: string[];
-  actionError: ApiError | null;
 }
 
 export const initialFilesState: FilesState = {
@@ -27,7 +27,6 @@ export const initialFilesState: FilesState = {
   error: null,
   upload: { status: 'idle', progress: 0, fileName: null, error: null },
   pendingIds: [],
-  actionError: null,
 };
 
 const removePending = (state: FilesState, id: string) => {
@@ -81,21 +80,19 @@ const filesSlice = createSlice({
 
     downloadRequested(state, action: PayloadAction<{ id: string; fileName: string }>) {
       state.pendingIds.push(action.payload.id);
-      state.actionError = null;
     },
     downloadFinished(state, action: PayloadAction<string>) {
       removePending(state, action.payload);
     },
     deleteRequested(state, action: PayloadAction<string>) {
       state.pendingIds.push(action.payload);
-      state.actionError = null;
     },
     deleteSucceeded(state, action: PayloadAction<string>) {
       removePending(state, action.payload);
     },
-    actionFailed(state, action: PayloadAction<{ id: string; error: ApiError }>) {
-      removePending(state, action.payload.id);
-      state.actionError = action.payload.error;
+    /** The error itself is shown as a toast by the saga. */
+    actionFailed(state, action: PayloadAction<string>) {
+      removePending(state, action.payload);
     },
   },
   extraReducers: (builder) => {
@@ -121,3 +118,9 @@ export const {
 } = filesSlice.actions;
 
 export const filesReducer = filesSlice.reducer;
+
+// ---------- Selectors ----------
+
+export const selectFilesState = (state: RootState) => state.files;
+export const selectFilesQuery = (state: RootState) => state.files.query;
+export const selectUploadState = (state: RootState) => state.files.upload;

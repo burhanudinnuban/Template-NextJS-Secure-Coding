@@ -1,7 +1,8 @@
 import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { ApiError, Paginated, PaginationMeta } from '@/lib/http/types';
+import type { ApiError, Paginated, PaginationMeta } from '@/lib/api';
 import { signedOut } from '../auth/slice';
-import type { CreateUserPayload, UpdateUserPayload, User, UsersQuery } from './types';
+import type { CreateUserPayload, RoleSummary, UpdateUserPayload, User, UsersQuery } from './types';
+import type { RootState } from '@/store';
 
 export interface UsersState {
   items: User[];
@@ -9,25 +10,32 @@ export interface UsersState {
   query: UsersQuery;
   loading: boolean;
   error: ApiError | null;
+  /** Roles the current user may give (never more privileges than they hold). */
+  assignableRoles: RoleSummary[];
   create: { submitting: boolean; error: ApiError | null; lastCreatedId: string | null };
+  edit: { submitting: boolean; error: ApiError | null; savedId: string | null };
   /** Ids with an update/delete in progress (to disable their buttons). */
   pendingIds: string[];
-  actionError: ApiError | null;
 }
 
 export const initialUsersState: UsersState = {
   items: [],
   meta: null,
-  query: { page: 1, limit: 10, search: '' },
+  query: { page: 1, limit: 10, search: '', roleId: '' },
   loading: false,
   error: null,
+  assignableRoles: [],
   create: { submitting: false, error: null, lastCreatedId: null },
+  edit: { submitting: false, error: null, savedId: null },
   pendingIds: [],
-  actionError: null,
 };
 
 const removePending = (state: UsersState, id: string) => {
   state.pendingIds = state.pendingIds.filter((pendingId) => pendingId !== id);
+};
+
+const replaceUser = (state: UsersState, user: User) => {
+  state.items = state.items.map((item) => (item.id === user.id ? user : item));
 };
 
 const usersSlice = createSlice({
@@ -51,10 +59,23 @@ const usersSlice = createSlice({
       state.query.search = action.payload;
       state.query.page = 1;
     },
+    roleFilterChanged(state, action: PayloadAction<string>) {
+      state.query.roleId = action.payload;
+      state.query.page = 1;
+    },
     pageChanged(state, action: PayloadAction<number>) {
       state.query.page = action.payload;
     },
 
+    assignableRolesRequested() {},
+    assignableRolesLoaded(state, action: PayloadAction<RoleSummary[]>) {
+      state.assignableRoles = action.payload;
+    },
+
+    /** The "add user" dialog opened: forget the result of the previous attempt. */
+    createReset(state) {
+      state.create = initialUsersState.create;
+    },
     createRequested(state, _action: PayloadAction<CreateUserPayload>) {
       state.create = { submitting: true, error: null, lastCreatedId: null };
     },
@@ -65,26 +86,38 @@ const usersSlice = createSlice({
       state.create = { submitting: false, error: action.payload, lastCreatedId: null };
     },
 
+    /** Edit form (name, roles, status) in a modal. */
+    editReset(state) {
+      state.edit = initialUsersState.edit;
+    },
+    editRequested(state, _action: PayloadAction<{ id: string; changes: UpdateUserPayload }>) {
+      state.edit = { submitting: true, error: null, savedId: null };
+    },
+    editSucceeded(state, action: PayloadAction<User>) {
+      replaceUser(state, action.payload);
+      state.edit = { submitting: false, error: null, savedId: action.payload.id };
+    },
+    editFailed(state, action: PayloadAction<ApiError>) {
+      state.edit = { submitting: false, error: action.payload, savedId: null };
+    },
+
+    /** Quick actions in the table (activate/deactivate). */
     updateRequested(state, action: PayloadAction<{ id: string; changes: UpdateUserPayload }>) {
       state.pendingIds.push(action.payload.id);
-      state.actionError = null;
     },
     updateSucceeded(state, action: PayloadAction<User>) {
-      state.items = state.items.map((user) =>
-        user.id === action.payload.id ? action.payload : user,
-      );
+      replaceUser(state, action.payload);
       removePending(state, action.payload.id);
     },
     deleteRequested(state, action: PayloadAction<string>) {
       state.pendingIds.push(action.payload);
-      state.actionError = null;
     },
     deleteSucceeded(state, action: PayloadAction<string>) {
       removePending(state, action.payload);
     },
-    actionFailed(state, action: PayloadAction<{ id: string; error: ApiError }>) {
-      removePending(state, action.payload.id);
-      state.actionError = action.payload.error;
+    /** The error itself is shown as a toast by the saga. */
+    actionFailed(state, action: PayloadAction<string>) {
+      removePending(state, action.payload);
     },
   },
   extraReducers: (builder) => {
@@ -98,10 +131,18 @@ export const {
   listLoaded,
   listFailed,
   searchChanged,
+  roleFilterChanged,
   pageChanged,
+  assignableRolesRequested,
+  assignableRolesLoaded,
+  createReset,
   createRequested,
   createSucceeded,
   createFailed,
+  editReset,
+  editRequested,
+  editSucceeded,
+  editFailed,
   updateRequested,
   updateSucceeded,
   deleteRequested,
@@ -110,3 +151,11 @@ export const {
 } = usersSlice.actions;
 
 export const usersReducer = usersSlice.reducer;
+
+// ---------- Selectors ----------
+
+export const selectUsersState = (state: RootState) => state.users;
+export const selectUsersQuery = (state: RootState) => state.users.query;
+export const selectCreateUserState = (state: RootState) => state.users.create;
+export const selectEditUserState = (state: RootState) => state.users.edit;
+export const selectAssignableRoles = (state: RootState) => state.users.assignableRoles;

@@ -7,14 +7,23 @@
     "search": "Search",
     "actions": "Actions",
     "delete": "Delete",
-    "confirm": "Are you sure?",
     "requestId": "Request ID: {id}",
     "pagination": {
       "label": "Pagination",
       "summary": "Page {page} of {totalPages} · {total} items",
       "previous": "Previous",
       "next": "Next"
-    }
+    },
+    "edit": "Edit",
+    "save": "Save",
+    "cancel": "Cancel",
+    "close": "Close",
+    "notifications": "Notifications",
+    "irreversible": "This action cannot be undone.",
+    "showPassword": "Show password",
+    "hidePassword": "Hide password",
+    "noResults": "No results",
+    "noResultsHint": "Try a different search term or filter."
   },
   "language": {
     "label": "Language",
@@ -24,16 +33,16 @@
   "nav": {
     "label": "Main navigation",
     "dashboard": "Dashboard",
-    "files": "Files",
-    "users": "Users",
-    "profile": "Profile"
+    "profile": "Profile",
+    "external": "opens in a new tab",
+    "userMenu": "Account menu",
+    "preferences": "Preferences",
+    "openMenu": "Open menu",
+    "closeMenu": "Close menu",
+    "sidebarFooter": "Secure coding standard"
   },
   "auth": {
     "logout": "Sign out",
-    "roles": {
-      "admin": "Administrator",
-      "user": "User"
-    },
     "login": {
       "title": "Sign in",
       "subtitle": "Use the account provided by your administrator.",
@@ -43,7 +52,10 @@
       "notice": {
         "sessionExpired": "Your session has expired. Please sign in again.",
         "passwordChanged": "Your password has been changed. Please sign in with the new password."
-      }
+      },
+      "forgotPassword": "Forgot your password?",
+      "heading": "Welcome back",
+      "emailPlaceholder": "name@company.com"
     },
     "changePassword": {
       "title": "Change password",
@@ -51,18 +63,62 @@
       "newPassword": "New password",
       "confirmPassword": "Repeat new password",
       "hint": "At least 12 characters with upper case, lower case, number and symbol.",
-      "submit": "Save password"
+      "submit": "Save password",
+      "subtitle": "Use a strong password that you do not use anywhere else."
+    },
+    "backToSite": "Back to the site",
+    "forgotPassword": {
+      "title": "Forgot password",
+      "subtitle": "Enter the e-mail address of your account. We will send you a link to choose a new password.",
+      "email": "Email",
+      "submit": "Send link",
+      "sent": "If that address is registered, a link to choose a new password has been sent. It is valid for 30 minutes and can be used once.",
+      "backToLogin": "Back to sign in",
+      "sentTitle": "Check your email"
+    },
+    "resetPassword": {
+      "title": "Choose a new password",
+      "subtitle": "Afterwards you will be signed out on every device.",
+      "submit": "Save new password",
+      "success": "Your password has been changed. Please sign in with your new password.",
+      "toLogin": "Sign in now",
+      "invalidLink": "This link is invalid or has expired.",
+      "requestNew": "Request a new link"
+    },
+    "panel": {
+      "title": "One secure foundation for every internal application",
+      "subtitle": "Secure sign-in, role-based access and a modular structure ready for your team to build on.",
+      "highlight1": "HttpOnly cookies, strict CSP and CSRF protection",
+      "highlight2": "Roles & menus managed directly by administrators",
+      "highlight3": "Audit log for every important action",
+      "copyright": "© {year} {appName}"
     }
   },
   "dashboard": {
     "title": "Dashboard",
-    "subtitle": "Overview of your account.",
+    "subtitle": "Here is a summary of your account and access today.",
     "welcome": "Welcome, {name}",
-    "email": "E-mail",
-    "role": "Role",
-    "lastLogin": "Last sign-in",
-    "never": "Never",
-    "securityTip": "Security tip: never share your password and always sign out after using a shared device."
+    "quickLinks": "Quick links",
+    "eyebrow": "Dashboard",
+    "manageProfile": "Manage profile",
+    "quickLinksHint": "Pages you can open with your roles.",
+    "noQuickLinks": "There are no menus for your roles yet.",
+    "stats": {
+      "roles": "Roles",
+      "permissions": "Permissions",
+      "permissionsHint": "Across all your roles",
+      "lastLogin": "Last sign-in",
+      "never": "Never",
+      "memberSince": "Member since",
+      "active": "Active account"
+    },
+    "security": {
+      "title": "Security tips",
+      "subtitle": "Protect your account and company data.",
+      "password": "Never share your password with anyone, including IT staff.",
+      "signOut": "Always sign out after using a shared device.",
+      "sessions": "Review active sessions on the Profile page and sign out unknown devices."
+    }
   },
   "users": {
     "title": "Users",
@@ -75,17 +131,18 @@
       "fullName": "Full name",
       "password": "Initial password",
       "passwordHint": "Share it securely; the user must change it after signing in.",
-      "role": "Role",
       "submit": "Add user",
-      "success": "The user has been added."
+      "roles": "Roles",
+      "rolesHint": "Leave empty to give the default role (User). You can only give roles whose permissions you hold yourself.",
+      "subtitle": "The new account is active right away with the roles you choose."
     },
     "table": {
       "caption": "User list",
       "name": "Name",
-      "role": "Role",
       "status": "Status",
       "lastLogin": "Last sign-in",
-      "empty": "No users yet."
+      "empty": "No users yet.",
+      "roles": "Roles"
     },
     "status": {
       "active": "Active",
@@ -94,6 +151,25 @@
     "actions": {
       "activate": "Activate",
       "deactivate": "Deactivate"
+    },
+    "roleFilter": "Filter by role",
+    "allRoles": "All roles",
+    "edit": {
+      "title": "Edit user: {name}",
+      "email": "Email",
+      "fullName": "Full name",
+      "roles": "Roles",
+      "isActive": "Account active",
+      "isActiveHint": "An inactive account cannot sign in and all its sessions are revoked immediately."
+    },
+    "deleteTitle": "Delete user {name}?",
+    "deleteDescription": "The user loses access and all their sessions are ended. This action cannot be undone.",
+    "toast": {
+      "created": "User added.",
+      "updated": "User changes saved.",
+      "activated": "User activated.",
+      "deactivated": "User deactivated.",
+      "deleted": "User deleted."
     }
   },
   "files": {
@@ -110,8 +186,7 @@
     "upload": {
       "progress": "Uploading {name}… {percent}%",
       "progressLabel": "Upload progress",
-      "cancel": "Cancel",
-      "success": "The file has been uploaded."
+      "cancel": "Cancel"
     },
     "table": {
       "caption": "File list",
@@ -119,22 +194,65 @@
       "type": "Type",
       "size": "Size",
       "uploadedAt": "Uploaded",
-      "empty": "No files yet."
+      "empty": "No files yet.",
+      "emptyHint": "Files you upload will appear here."
     },
     "actions": {
       "download": "Download"
+    },
+    "uploadTitle": "Upload a file",
+    "uploadSubtitle": "Files are checked for type and size before they are stored.",
+    "deleteTitle": "Delete file {name}?",
+    "deleteDescription": "The file is permanently removed from storage. This action cannot be undone.",
+    "toast": {
+      "uploaded": "File uploaded.",
+      "deleted": "File deleted."
     }
   },
   "profile": {
     "title": "Profile",
-    "subtitle": "Security settings of your account."
+    "subtitle": "Manage your account details, password and signed-in devices.",
+    "edit": {
+      "title": "Account details",
+      "fullName": "Full name",
+      "email": "Email",
+      "language": "Language",
+      "submit": "Save changes",
+      "subtitle": "The name and language used in the application.",
+      "emailHint": "Only an administrator can change your email."
+    },
+    "sessions": {
+      "title": "Active sessions",
+      "subtitle": "Devices currently signed in to your account. Sign out any device you do not recognise, then change your password.",
+      "caption": "Active sessions",
+      "current": "This device",
+      "revoke": "Sign out",
+      "logoutAll": "Sign out everywhere",
+      "empty": "No active sessions.",
+      "logoutAllTitle": "Sign out of all devices?",
+      "logoutAllDescription": "Every session, including this device, is ended. You will need to sign in again."
+    },
+    "summary": {
+      "memberSince": "Member since",
+      "lastLogin": "Last sign-in"
+    },
+    "toast": {
+      "saved": "Profile saved.",
+      "sessionRevoked": "Device signed out."
+    }
   },
   "validation": {
     "required": "This field is required.",
     "email": "Enter a valid e-mail address.",
     "maxLength": "At most {max} characters.",
     "passwordPolicy": "At least 12 characters with upper case, lower case, number and symbol.",
-    "passwordMismatch": "The passwords do not match."
+    "passwordMismatch": "The passwords do not match.",
+    "kebabCase": "Use lower-case letters, digits and hyphens (e.g. site-manager).",
+    "menuPath": "Use a path such as /reports/monthly or an https:// URL.",
+    "min": "At least {min}.",
+    "max": "At most {max}.",
+    "minItems": "Select at least {min}.",
+    "maxItems": "Select at most {max}."
   },
   "errors": {
     "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
@@ -147,12 +265,246 @@
     "notFound": {
       "title": "Page not found",
       "description": "The page you are looking for does not exist or has been moved.",
-      "back": "Back to dashboard"
+      "back": "Back to the home page"
     },
     "boundary": {
       "title": "Something went wrong",
       "description": "Sorry, this page cannot be displayed. Please try again.",
       "retry": "Try again"
     }
+  },
+  "roles": {
+    "title": "Roles & permissions",
+    "subtitle": "Manage roles and the permissions each role grants.",
+    "add": "Add role",
+    "editTitle": "Edit role: {name}",
+    "allPermissions": "All permissions",
+    "permissionCount": "{count, plural, =0 {No permissions} one {# permission} other {# permissions}}",
+    "type": {
+      "system": "System",
+      "custom": "Custom"
+    },
+    "table": {
+      "caption": "Roles",
+      "name": "Role",
+      "type": "Type",
+      "permissions": "Permissions",
+      "users": "Users",
+      "empty": "No roles yet."
+    },
+    "cannotDelete": {
+      "system": "System roles cannot be deleted.",
+      "inUse": "Still assigned to users. Remove it from every user first."
+    },
+    "form": {
+      "code": "Code",
+      "codeHint": "Lower-case letters, digits and hyphens, e.g. site-manager. Cannot be changed later.",
+      "codeLocked": "The code cannot be changed.",
+      "name": "Name",
+      "description": "Description",
+      "permissions": "Permissions",
+      "allPermissions": "The Administrator role always holds every permission, including those of new modules. Its permissions cannot be edited.",
+      "selectAll": "Select all",
+      "notGrantable": "you do not hold this permission yourself",
+      "subtitle": "Choose the permissions this role has."
+    },
+    "searchPlaceholder": "Search roles…",
+    "deleteTitle": "Delete role {name}?",
+    "deleteDescription": "Users with this role lose its permissions. This action cannot be undone.",
+    "toast": {
+      "created": "Role created.",
+      "updated": "Role changes saved.",
+      "deleted": "Role deleted."
+    }
+  },
+  "menus": {
+    "title": "Menus",
+    "subtitle": "Manage the public website menu and the dashboard menu, and who can see each entry.",
+    "add": "Add menu",
+    "addTitle": "Add to {area}",
+    "editTitle": "Edit menu: {name}",
+    "group": "(group)",
+    "areas": {
+      "public": {
+        "title": "Public menu",
+        "description": "Shown in the website header before sign-in, to every visitor."
+      },
+      "dashboard": {
+        "title": "Dashboard menu",
+        "description": "Shown in the sidebar after sign-in, according to the user's roles and permissions."
+      }
+    },
+    "table": {
+      "menu": "Menu",
+      "path": "Link",
+      "visibility": "Visible to",
+      "status": "Status",
+      "empty": "No menus yet."
+    },
+    "visibility": {
+      "public": "Every visitor",
+      "everyone": "Every user",
+      "nobody": "No roles yet",
+      "permissionHint": "Only for users holding this permission"
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "system": "System"
+    },
+    "cannotDelete": {
+      "system": "System menus cannot be deleted (they can be deactivated).",
+      "children": "Delete or move its sub-menus first."
+    },
+    "form": {
+      "systemNotice": "System menu: its link, parent and required permission are locked. Labels, icon, order, status and roles can still be changed.",
+      "publicNotice": "Public menus are always visible to every visitor, so they cannot be limited to roles.",
+      "code": "Code",
+      "codeHint": "Lower-case letters, digits and hyphens. Cannot be changed later.",
+      "codeLocked": "The code cannot be changed.",
+      "parent": "Parent",
+      "noParent": "— Top level —",
+      "parentHasChildren": "This menu has sub-menus, so it must stay at the top level.",
+      "labelId": "Label (Bahasa Indonesia)",
+      "labelEn": "Label (English)",
+      "path": "Link",
+      "pathHint": "An internal path such as /reports/monthly, or an https:// URL. Leave empty for a group that only holds sub-menus.",
+      "icon": "Icon",
+      "noIcon": "No icon",
+      "sortOrder": "Order",
+      "sortOrderHint": "Lower numbers come first.",
+      "isActive": "Active",
+      "visibility": "Who can see it",
+      "visibleToAll": "Every signed-in user",
+      "visibleToAllHint": "When off, only users holding one of the roles below.",
+      "roles": "Roles",
+      "requiredPermission": "Required permission",
+      "noPermission": "— None —",
+      "requiredPermissionHint": "Only shown to users holding this permission. Hiding a menu is not a security control: the page is still protected by the backend."
+    },
+    "deleteTitle": "Delete menu {name}?",
+    "deleteDescription": "Its sub-menus are deleted too. This action cannot be undone.",
+    "toast": {
+      "created": "Menu created.",
+      "updated": "Menu changes saved.",
+      "deleted": "Menu deleted."
+    }
+  },
+  "public": {
+    "nav": {
+      "label": "Site menu",
+      "home": "Home",
+      "login": "Sign in",
+      "dashboard": "Open dashboard",
+      "external": "opens in a new tab",
+      "menu": "Menu",
+      "closeMenu": "Close menu"
+    },
+    "home": {
+      "metaTitle": "Home",
+      "eyebrow": "Internal application template",
+      "title": "A secure application foundation from the very first line",
+      "subtitle": "Secure sign-in, role-based access managed directly in the application, and a modular structure your team can grow.",
+      "primaryCta": "Sign in",
+      "secondaryCta": "Learn more",
+      "features": {
+        "title": "What is included",
+        "security": {
+          "title": "Secure by default",
+          "description": "HttpOnly cookies, strict CSP, CSRF protection, rate limiting and an audit log for every important action."
+        },
+        "access": {
+          "title": "Dynamic roles & menus",
+          "description": "Administrators create custom roles, choose their permissions and arrange menus without a redeploy."
+        },
+        "modular": {
+          "title": "Modular",
+          "description": "One feature per folder, a module generator and third-party integrations through ports & adapters."
+        },
+        "language": {
+          "title": "Multilingual",
+          "description": "Bahasa Indonesia and English, in the frontend and in backend messages."
+        },
+        "subtitle": "Everything an internal application needs, already configured securely.",
+        "devices": {
+          "title": "Works on every device",
+          "description": "Dedicated layouts for phones, tablets and desktops from one set of components."
+        },
+        "theme": {
+          "title": "Light & dark mode",
+          "description": "Follow the system setting or choose your own; colours are defined in one place."
+        }
+      },
+      "stats": {
+        "owasp": {
+          "label": "OWASP controls",
+          "value": "Top 10"
+        },
+        "audit": {
+          "label": "Dependency audit",
+          "value": "0 vulns"
+        },
+        "languages": {
+          "label": "Languages",
+          "value": "ID · EN"
+        }
+      },
+      "cta": {
+        "title": "Ready to start?",
+        "subtitle": "Sign in with the account from your administrator to open your dashboard.",
+        "button": "Sign in now"
+      }
+    },
+    "about": {
+      "title": "About",
+      "lead": "This template is the starting point of every new application, so security, code structure and ways of working are the same everywhere.",
+      "principles": {
+        "title": "Principles",
+        "body": "Everything is denied unless explicitly allowed. Permissions are checked by the backend on every request; the interface only hides what cannot be used anyway."
+      },
+      "standards": {
+        "title": "Standards",
+        "body": "Security controls are mapped to the OWASP Top 10 and checked automatically by linting, tests and dependency audits."
+      },
+      "extend": {
+        "title": "Easy to extend",
+        "body": "New modules and integrations are created with generators; administrators then grant their permissions and add their menus in the application."
+      },
+      "eyebrow": "About the template"
+    },
+    "contact": {
+      "title": "Contact",
+      "lead": "Need an account or having trouble? Contact the team that runs this application.",
+      "support": {
+        "title": "Support",
+        "body": "Contact the internal IT helpdesk and include the Request ID from the error message, if any."
+      },
+      "office": {
+        "title": "Office",
+        "body": "Adjust this information in src/i18n/messages."
+      },
+      "eyebrow": "Help",
+      "hours": {
+        "title": "Service hours",
+        "body": "Monday–Friday, 08:00–17:00 (UTC+7)."
+      }
+    },
+    "footerDescription": "{appName} is built on the secure coding standard: secure from the first line and easy to extend.",
+    "copyright": "© {year} {appName}. All rights reserved.",
+    "footerNav": {
+      "explore": "Explore",
+      "account": "Account",
+      "home": "Home",
+      "about": "About",
+      "contact": "Contact",
+      "login": "Sign in",
+      "forgotPassword": "Forgot password"
+    }
+  },
+  "theme": {
+    "label": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
   }
 }

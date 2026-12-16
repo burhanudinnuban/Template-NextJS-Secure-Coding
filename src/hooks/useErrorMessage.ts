@@ -2,7 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { useCallback } from 'react';
-import type { ApiError } from '@/lib/http/types';
+import type { ApiError } from '@/lib/api';
 
 /**
  * Returns a function that turns an `ApiError` into a user-facing message.

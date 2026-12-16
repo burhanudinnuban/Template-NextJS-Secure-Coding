@@ -21,28 +21,33 @@ ke internet, dan header yang lewat difilter allow-list.
 | --- | --- | --- | --- |
 | **Atoms** | Elemen terkecil | `Button`, `Input`, `Label`, `Badge`, `Spinner` | Murni tampilan, hanya props |
 | **Molecules** | Gabungan beberapa atom | `FormField`, `Alert`, `Pagination`, `LanguageSwitcher` | Murni tampilan |
-| **Organisms** | Bagian UI besar & generik | `AppHeader`, `Sidebar`, `DataTable`, `FileDropzone` | Generik, data dari props |
-| **Templates** | Kerangka halaman | `AuthTemplate`, `DashboardTemplate` | Tata letak, tanpa data |
+| **Organisms** | Bagian UI besar & generik | `Topbar`, `Sidebar`, `DataTable`, `Modal` | Generik, data dari props |
+| **Templates** | Kerangka halaman | `AuthTemplate`, `DashboardTemplate`, `PublicTemplate` | Tata letak, tanpa data |
 | **Pages** | `src/app/**/page.tsx` | `users/page.tsx` | Mengisi template dengan komponen fitur |
 
-ESLint **melarang** `src/components/**` meng-import `@/features/*`, `@/store/*`, atau `@/lib/http/*`.
-Komponen yang butuh data/state ditempatkan di `src/features/<fitur>/components/` dan menyusun
+ESLint **melarang** `src/components/**` meng-import `@/features`, `@/store`, `@/lib/api`, atau `@/lib/bff`.
+Komponen yang butuh data/state ditempatkan langsung di `src/features/<fitur>/` dan menyusun
 atom/molekul/organisme.
 
-Setiap komponen punya folder sendiri: `Button/Button.tsx`, `Button/index.ts`, `Button/Button.test.tsx`.
+Struktur dibuat **datar**: satu file per komponen (`atoms/Button.tsx`, test di sampingnya
+`atoms/Button.test.tsx`), dan setiap level punya satu `index.ts`. Komponen baru:
+`npm run generate:component -- <level> <Nama>`.
+
+Tampilan per perangkat (mobile/tablet/desktop), tema terang/gelap, dan token warna dijelaskan di
+[COMPONENTS.md](COMPONENTS.md).
 
 ## 3. Modul fitur (`src/features/<fitur>`)
 
 ```text
-features/users/
-├── types.ts        # tipe data (cermin dari Response DTO backend)
-├── api.ts          # panggilan HTTP fitur ini (hanya lewat `http` dari lib/http/client)
-├── slice.ts        # state + reducer (Redux Toolkit)
-├── saga.ts         # side effect: panggil API, debounce, retry, upload, dll.
-├── selectors.ts    # cara membaca state
-├── schemas.ts      # validasi form (zod) — opsional
-├── components/     # komponen yang terhubung ke store
-└── index.ts        # API publik fitur (yang boleh di-import dari luar)
+features/users/          # satu folder DATAR per fitur
+├── types.ts            # tipe data (cermin dari Response DTO backend)
+├── api.ts              # panggilan HTTP fitur ini (hanya lewat `http` dari @/lib/api)
+├── slice.ts            # state + reducer (Redux Toolkit) + selectors di bagian bawah
+├── saga.ts             # side effect: panggil API, debounce, upload, toast, dll.
+├── schemas.ts          # validasi form (zod) — opsional
+├── UsersTable.tsx      # komponen yang terhubung ke store (langsung di folder fitur)
+├── CreateUserForm.tsx
+└── index.ts            # API publik fitur (yang boleh di-import dari luar)
 ```
 
 Fitur didaftarkan di `src/features/registry.ts` (reducer + saga). Generator melakukannya otomatis.
@@ -72,6 +77,7 @@ Pola saga yang dicontohkan:
 | Progress upload dari callback | `eventChannel` | `files/saga.ts` |
 | Batalkan proses yang berjalan | `race` + `take` | tombol batal upload |
 | Satu fitur error tidak mematikan fitur lain | `spawn` | `store/root-saga.ts` |
+| Beri tahu hasil aksi | `put(showSuccess(key))` / `put(showError(err))` | `features/toast` |
 
 ## 5. Autentikasi & sesi
 
@@ -79,10 +85,33 @@ Pola saga yang dicontohkan:
 2. Redux hanya menyimpan **profil user**, tidak pernah token.
 3. `proxy.ts` mengecek `has_session` untuk redirect cepat ke `/login` (UX saja; otorisasi tetap di backend).
 4. `AuthGuard` memuat profil (`GET /auth/me`) saat halaman dashboard dibuka.
-5. Jika API menjawab 401, `lib/http/client.ts` memanggil `/auth/refresh` **satu kali** (dipakai
+5. Jika API menjawab 401, `lib/api.ts` memanggil `/auth/refresh` **satu kali** (dipakai
    bersama oleh request paralel) lalu mengulang request. Jika refresh gagal → `signedOut('session-expired')`
    → `AuthGuard` mengarahkan ke login (dengan `?next=` kembali ke halaman semula).
 6. Saat sign out, state semua fitur di-reset (data user sebelumnya tidak tertinggal di memori).
+7. Lupa password: `/forgot-password` (respons selalu sama, tidak membocorkan email terdaftar) →
+   email berisi `/<lang>/reset-password#token=...` → `/reset-password` membaca token dari fragment,
+   menghapusnya dari URL, lalu mengirim password baru. Setelah reset, semua sesi dicabut backend.
+8. Profil: ubah nama & bahasa (UI ikut berpindah bahasa), lihat/cabut sesi aktif, keluar dari semua perangkat.
+
+## 5a. Hak akses (RBAC) & menu dinamis
+
+- `GET /auth/me` mengembalikan profil **plus** `permissions` (gabungan hak akses semua peran user).
+  Disimpan di `state.auth.user.permissions`; dipakai oleh `PermissionGate` dan `useHasPermission()`.
+- Sidebar (`features/navigation`) diambil dari `GET /menus/navigation` — sudah difilter backend sesuai
+  peran & permission user — lalu divalidasi lagi oleh `toNavigationItems()` sebelum dirender.
+  Menu dimuat ulang otomatis setelah login, setelah profil dimuat ulang, dan setelah admin mengubah menu/peran.
+- Menu publik diambil di server (`features/navigation/server.ts`, `GET /menus/public` lewat
+  `BACKEND_INTERNAL_URL`). Jika backend tidak bisa dihubungi, situs tetap tampil dengan menu minimal.
+- Halaman admin: **Peran & Hak Akses** (`features/roles`), **Menu** (`features/menus`),
+  **Pengguna** (`features/users`, multi-peran). Checkbox permission yang tidak dimiliki admin sendiri
+  dinonaktifkan (backend juga menolak pemberian hak melebihi hak sendiri).
+
+```text
+Admin ubah peran/menu ──► saga: simpan ──► muat ulang daftar
+                                       └─► currentUserRefreshRequested / navigationRequested
+                                            └─► permission & sidebar ikut diperbarui tanpa login ulang
+```
 
 ## 6. Multi bahasa
 
@@ -100,3 +129,6 @@ Pola saga yang dicontohkan:
 | BFF lewat Route Handler (bukan `rewrites`) | URL backend dibaca saat runtime, header difilter allow-list, streaming upload/download |
 | Tanpa web font eksternal | Tidak ada request ke pihak ketiga; CSP tetap `font-src 'self'` |
 | Redux DevTools hanya di development + sanitasi password | Data sensitif tidak bisa dilihat lewat ekstensi browser |
+| Tema lewat cookie + class di `<html>` dari server | Tanpa kedip dan tanpa inline script (CSP ketat tetap berlaku) |
+| Tiga nama perangkat (`tablet:`, `desktop:`) menggantikan `sm/md/lg/xl` | Satu bahasa yang sama untuk desainer & developer; ukuran diubah di satu tempat |
+| Struktur folder datar | Lebih sedikit lompatan folder; developer baru cepat menemukan file |

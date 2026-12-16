@@ -1,8 +1,14 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
-import { Card, Heading } from '@/components/atoms';
+import { Card, CardHeader } from '@/components/atoms';
 import { PageHeader } from '@/components/molecules';
-import { ChangePasswordForm } from '@/features/auth';
+import {
+  ChangePasswordForm,
+  EditProfileForm,
+  LogoutAllButton,
+  ProfileCard,
+  SessionsList,
+} from '@/features/auth';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -12,6 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return { title: t('title') };
 }
 
+/** Summary card on the left (desktop) or on top (mobile & tablet), forms next to / below it. */
 export default async function ProfilePage({ params }: Props) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: 'profile' });
@@ -19,10 +26,29 @@ export default async function ProfilePage({ params }: Props) {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <Card className="space-y-4">
-        <Heading level={2}>{tPassword('title')}</Heading>
-        <ChangePasswordForm />
-      </Card>
+      <div className="grid items-start gap-6 desktop:grid-cols-3">
+        <div className="desktop:sticky desktop:top-24">
+          <ProfileCard />
+        </div>
+        <div className="space-y-6 desktop:col-span-2">
+          <Card className="space-y-5">
+            <CardHeader title={t('edit.title')} description={t('edit.subtitle')} />
+            <EditProfileForm />
+          </Card>
+          <Card className="space-y-5">
+            <CardHeader title={tPassword('title')} description={tPassword('subtitle')} />
+            <ChangePasswordForm />
+          </Card>
+          <Card className="space-y-5">
+            <CardHeader
+              title={t('sessions.title')}
+              description={t('sessions.subtitle')}
+              actions={<LogoutAllButton />}
+            />
+            <SessionsList />
+          </Card>
+        </div>
+      </div>
     </>
   );
 }

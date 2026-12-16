@@ -1,6 +1,6 @@
 import { AxiosError, AxiosHeaders } from 'axios';
 import { call, put } from 'redux-saga/effects';
-import { toApiError } from '@/lib/http/errors';
+import { toApiError } from '@/lib/api';
 import { authApi } from './api';
 import { handleLogin, handleLogout } from './saga';
 import {
@@ -9,15 +9,17 @@ import {
   loginFailed,
   loginRequested,
   loginSucceeded,
+  resetPasswordRequested,
   signedOut,
 } from './slice';
-import type { User } from './types';
+import type { CurrentUser } from './types';
 
-const user: User = {
+const user: CurrentUser = {
   id: 'u1',
   email: 'budi@example.com',
   fullName: 'Budi',
-  role: 'user',
+  roles: [{ id: 'r1', code: 'user', name: 'User' }],
+  permissions: ['files.read'],
   isActive: true,
   preferredLanguage: 'id',
   lastLoginAt: null,
@@ -75,5 +77,19 @@ describe('auth reducer', () => {
     expect(state.user).toBeNull();
     expect(state.status).toBe('unauthenticated');
     expect(state.signOutReason).toBe('session-expired');
+  });
+
+  it('never stores the password-reset token in the state', () => {
+    const state = authReducer(
+      initialAuthState,
+      resetPasswordRequested({ token: 'reset-token-value', newPassword: 'N3w-Passw0rd!' }),
+    );
+    expect(JSON.stringify(state)).not.toContain('reset-token-value');
+    expect(JSON.stringify(state)).not.toContain('N3w-Passw0rd!');
+  });
+
+  it('forgets permissions on sign out', () => {
+    const loggedIn = authReducer(initialAuthState, loginSucceeded(user));
+    expect(authReducer(loggedIn, signedOut('logout')).user?.permissions).toBeUndefined();
   });
 });

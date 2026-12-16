@@ -1,5 +1,4 @@
-import { http, unwrap, unwrapPaginated } from '@/lib/http/client';
-import type { ApiSuccessBody } from '@/lib/http/types';
+import { type ApiSuccessBody, http, unwrap, unwrapPaginated } from '@/lib/api';
 import type { FilesQuery, StoredFile } from './types';
 
 const filePath = (id: string) => `/files/${encodeURIComponent(id)}`;

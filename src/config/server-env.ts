@@ -1,5 +1,5 @@
 import 'server-only';
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /**
  * Server-only configuration, read at RUNTIME (the same Docker image can be promoted

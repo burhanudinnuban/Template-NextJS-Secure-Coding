@@ -6,6 +6,12 @@ import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import security from 'eslint-plugin-security';
 
+// zod must be configured for the strict CSP first (see src/lib/zod.ts).
+const ZOD_IMPORT = {
+  name: 'zod',
+  message: "Import z from '@/lib/zod' (configured for the strict CSP).",
+};
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -24,14 +30,17 @@ export default defineConfig([
         'error',
         {
           name: 'localStorage',
-          message: 'Do not store sensitive data in Web Storage (readable by XSS). Tokens live in HttpOnly cookies.',
+          message:
+            'Do not store sensitive data in Web Storage (readable by XSS). Tokens live in HttpOnly cookies.',
         },
         {
           name: 'sessionStorage',
-          message: 'Do not store sensitive data in Web Storage (readable by XSS). Tokens live in HttpOnly cookies.',
+          message:
+            'Do not store sensitive data in Web Storage (readable by XSS). Tokens live in HttpOnly cookies.',
         },
       ],
       'security/detect-object-injection': 'off', // too many false positives with typed TS code
+      'no-restricted-imports': ['error', { paths: [ZOD_IMPORT] }],
 
       // --- Readability ---
       eqeqeq: ['error', 'always'],
@@ -51,15 +60,35 @@ export default defineConfig([
       'no-restricted-imports': [
         'error',
         {
+          paths: [ZOD_IMPORT],
           patterns: [
             {
-              group: ['@/features/*', '@/store/*', '@/lib/http/*'],
-              message: 'Components in src/components must not depend on features, store or API. Pass data via props.',
+              group: [
+                '@/features',
+                '@/features/*',
+                '@/store',
+                '@/store/*',
+                '@/lib/api',
+                '@/lib/bff',
+              ],
+              message:
+                'Components in src/components must not depend on features, store or API. Pass data via props.',
             },
           ],
         },
       ],
     },
   },
-  globalIgnores(['.next/**', 'out/**', 'build/**', 'coverage/**', 'next-env.d.ts', 'src/scripts/**']),
+  {
+    files: ['src/lib/zod.ts'],
+    rules: { 'no-restricted-imports': 'off' },
+  },
+  globalIgnores([
+    '.next/**',
+    'out/**',
+    'build/**',
+    'coverage/**',
+    'next-env.d.ts',
+    'src/scripts/**',
+  ]),
 ]);

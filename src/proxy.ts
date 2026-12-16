@@ -7,7 +7,7 @@ import {
   SESSION_HINT_COOKIES,
 } from './config/routes';
 import { routing } from './i18n/routing';
-import { buildContentSecurityPolicy, generateNonce } from './lib/security/csp';
+import { buildContentSecurityPolicy, generateNonce } from './lib/csp';
 
 const handleI18nRouting = createIntlMiddleware(routing);
 

@@ -1,7 +1,7 @@
 import type { NextRequest } from 'next/server';
-import { proxyToBackend } from '@/lib/bff/backend-proxy';
+import { proxyToBackend } from '@/lib/bff';
 
-/** Forwards `/api/*` to the backend (see `src/lib/bff/backend-proxy.ts`). */
+/** Forwards `/api/*` to the backend (see `src/lib/bff.ts`). */
 async function handler(
   request: NextRequest,
   context: { params: Promise<{ path: string[] }> },

@@ -1,4 +1,4 @@
 /** Public API of the files feature. */
-export { FilesTable } from './components/FilesTable';
-export { FileUploader } from './components/FileUploader';
+export { FilesTable } from './FilesTable';
+export { FileUploader } from './FileUploader';
 export type * from './types';

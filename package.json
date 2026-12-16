@@ -14,11 +14,12 @@
     "lint": "eslint . --max-warnings=0",
     "lint:fix": "eslint . --fix",
     "typecheck": "tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,tsx,css,json}\"",
+    "format": "prettier --write \"src/**/*.{ts,tsx,css,json,mjs}\"",
     "test": "vitest run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "generate:feature": "node src/scripts/generate-feature.mjs",
+    "generate:component": "node src/scripts/generate-component.mjs",
     "audit:deps": "npm audit --omit=dev --audit-level=high"
   },
   "dependencies": {

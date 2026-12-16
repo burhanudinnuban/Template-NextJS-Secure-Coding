@@ -1,11 +1,14 @@
 #!/usr/bin/env node
 /**
- * Scaffolds a new feature that follows the project standard:
- *   types / api / slice / saga / selectors / table component / page / translations,
- * and registers it in the store, the navigation and the protected routes.
+ * Scaffolds a new feature that follows the project standard (one flat folder):
+ *   types.ts / api.ts / slice.ts (+ selectors) / saga.ts / <Name>Table.tsx / index.ts,
+ *   the dashboard page and the translations,
+ * and registers it in the store, the permission constants and the protected routes.
  *
  *   npm run generate:feature -- work-orders            (plural, kebab-case = URL + API path)
- *   npm run generate:feature -- work-orders --admin    (menu & page visible to admins only)
+ *
+ * The page is shown to users holding the `<name>.read` permission. Who holds it, and the
+ * sidebar entry, are managed at runtime by administrators (Roles and Menus pages).
  *
  * It pairs with the backend generator: `npm run generate:module -- work-order` there
  * creates the matching `/api/v1/work-orders` endpoints.
@@ -19,9 +22,8 @@ const SRC = join(ROOT, 'src');
 
 const args = process.argv.slice(2);
 const name = args[0];
-const adminOnly = args.includes('--admin');
 if (!name || !/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/.test(name)) {
-  console.error('Usage: npm run generate:feature -- <plural-kebab-case-name> [--admin]');
+  console.error('Usage: npm run generate:feature -- <plural-kebab-case-name>');
   console.error('Example: npm run generate:feature -- work-orders');
   process.exit(1);
 }
@@ -49,6 +51,9 @@ if (existsSync(featureDir) || existsSync(pageDir)) {
 }
 
 const item = singularPascal; // e.g. WorkOrder
+
+// Flat feature folder: everything of one feature sits side by side.
+//   types.ts · api.ts · slice.ts (state + selectors) · saga.ts · <Name>Table.tsx · index.ts
 const files = {
   [join(featureDir, 'types.ts')]: `/** Mirrors the backend response DTO. */
 export interface ${item} {
@@ -66,8 +71,8 @@ export interface ${pascal}Query {
 }
 `,
 
-  [join(featureDir, 'api.ts')]: `import { http, unwrapPaginated } from '@/lib/http/client';
-import type { ApiSuccessBody } from '@/lib/http/types';
+  [join(featureDir, 'api.ts')]:
+    `import { type ApiSuccessBody, http, unwrapPaginated } from '@/lib/api';
 import type { ${item}, ${pascal}Query } from './types';
 
 export const ${camel}Api = {
@@ -82,7 +87,8 @@ export const ${camel}Api = {
 
   [join(featureDir, 'slice.ts')]:
     `import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
-import type { ApiError, Paginated, PaginationMeta } from '@/lib/http/types';
+import type { ApiError, Paginated, PaginationMeta } from '@/lib/api';
+import type { RootState } from '@/store';
 import { signedOut } from '../auth/slice';
 import type { ${item}, ${pascal}Query } from './types';
 
@@ -136,21 +142,24 @@ export const { listRequested, listLoaded, listFailed, searchChanged, pageChanged
   ${camel}Slice.actions;
 
 export const ${camel}Reducer = ${camel}Slice.reducer;
-`,
 
-  [join(featureDir, 'selectors.ts')]: `import type { RootState } from '@/store';
-
+// ---------- Selectors ----------
 export const select${pascal}State = (state: RootState) => state.${camel};
 export const select${pascal}Query = (state: RootState) => state.${camel}.query;
 `,
 
   [join(featureDir, 'saga.ts')]: `import type { SagaIterator } from 'redux-saga';
 import { call, debounce, put, select, takeLatest } from 'redux-saga/effects';
-import { toApiError } from '@/lib/http/errors';
-import type { Paginated } from '@/lib/http/types';
+import { type Paginated, toApiError } from '@/lib/api';
 import { ${camel}Api } from './api';
-import { select${pascal}Query } from './selectors';
-import { listFailed, listLoaded, listRequested, pageChanged, searchChanged } from './slice';
+import {
+  listFailed,
+  listLoaded,
+  listRequested,
+  pageChanged,
+  searchChanged,
+  select${pascal}Query,
+} from './slice';
 import type { ${item}, ${pascal}Query } from './types';
 
 export function* load${pascal}(): SagaIterator {
@@ -174,19 +183,21 @@ export function* ${camel}Saga(): SagaIterator {
 }
 `,
 
-  [join(featureDir, 'components', `${pascal}Table.tsx`)]: `'use client';
+  [join(featureDir, `${pascal}Table.tsx`)]: `'use client';
 
 import { useFormatter, useTranslations } from 'next-intl';
 import { useEffect } from 'react';
-import { Input } from '@/components/atoms';
-import { Alert, Pagination } from '@/components/molecules';
+import { Alert, Pagination, SearchInput } from '@/components/molecules';
 import { DataTable, type DataTableColumn } from '@/components/organisms';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { select${pascal}State } from '../selectors';
-import { listRequested, pageChanged, searchChanged } from '../slice';
-import type { ${item} } from '../types';
+import { listRequested, pageChanged, searchChanged, select${pascal}State } from './slice';
+import type { ${item} } from './types';
 
+/**
+ * List page of ${name}. DataTable shows cards on mobile and a table from tablet up;
+ * \`visibleFrom\` hides less important columns on smaller screens.
+ */
 export function ${pascal}Table() {
   const t = useTranslations('${camel}');
   const tCommon = useTranslations('common');
@@ -202,6 +213,12 @@ export function ${pascal}Table() {
   const columns: DataTableColumn<${item}>[] = [
     { key: 'name', header: t('table.name'), cell: (row) => row.name },
     {
+      key: 'description',
+      header: t('table.description'),
+      cell: (row) => row.description ?? '—',
+      visibleFrom: 'desktop',
+    },
+    {
       key: 'createdAt',
       header: t('table.createdAt'),
       cell: (row) => format.dateTime(new Date(row.createdAt), { dateStyle: 'medium' }),
@@ -210,14 +227,6 @@ export function ${pascal}Table() {
 
   return (
     <div className="space-y-4">
-      <Input
-        type="search"
-        aria-label={tCommon('search')}
-        maxLength={100}
-        value={query.search}
-        onChange={(event) => dispatch(searchChanged(event.target.value))}
-        className="max-w-sm"
-      />
       {error && <Alert variant="error">{errorMessage(error)}</Alert>}
       <DataTable
         caption={t('table.caption')}
@@ -225,31 +234,48 @@ export function ${pascal}Table() {
         rows={items}
         getRowKey={(row) => row.id}
         loading={loading}
-        emptyMessage={t('table.empty')}
+        emptyIcon={query.search ? 'search' : 'inbox'}
+        emptyMessage={query.search ? tCommon('noResults') : t('table.empty')}
+        emptyDescription={query.search ? tCommon('noResultsHint') : undefined}
+        toolbar={
+          <SearchInput
+            aria-label={tCommon('search')}
+            placeholder={t('searchPlaceholder')}
+            maxLength={100}
+            value={query.search}
+            onChange={(event) => dispatch(searchChanged(event.target.value))}
+            className="w-full tablet:max-w-xs"
+          />
+        }
+        footer={
+          meta && meta.total > 0 ? (
+            <Pagination
+              page={meta.page}
+              totalPages={meta.totalPages}
+              total={meta.total}
+              disabled={loading}
+              onPageChange={(page) => dispatch(pageChanged(page))}
+            />
+          ) : undefined
+        }
       />
-      {meta && (
-        <Pagination
-          page={meta.page}
-          totalPages={meta.totalPages}
-          total={meta.total}
-          disabled={loading}
-          onPageChange={(page) => dispatch(pageChanged(page))}
-        />
-      )}
     </div>
   );
 }
 `,
 
-  [join(featureDir, 'index.ts')]: `/** Public API of the ${name} feature. */
-export { ${pascal}Table } from './components/${pascal}Table';
+  [join(featureDir, 'index.ts')]:
+    `/** Public API of the ${name} feature. Import from '@/features/${camel}' outside this folder. */
+export { ${pascal}Table } from './${pascal}Table';
 export type * from './types';
 `,
 
   [join(pageDir, 'page.tsx')]: `import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/molecules';
-${adminOnly ? "import { RoleGate } from '@/features/auth';\n" : ''}import { ${pascal}Table } from '@/features/${camel}';
+import { PERMISSIONS } from '@/config/permissions';
+import { PermissionGate } from '@/features/auth';
+import { ${pascal}Table } from '@/features/${camel}';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -265,7 +291,9 @@ export default async function ${pascal}Page({ params }: Props) {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      ${adminOnly ? `<RoleGate roles={['admin']}>\n        <${pascal}Table />\n      </RoleGate>` : `<${pascal}Table />`}
+      <PermissionGate allOf={[PERMISSIONS.${camel}.read]}>
+        <${pascal}Table />
+      </PermissionGate>
     </>
   );
 }
@@ -286,10 +314,11 @@ insertAtMarker(
 );
 insertAtMarker(registry, '  // <generator:reducers>', `  ${camel}: ${camel}Reducer,`);
 insertAtMarker(registry, '  // <generator:sagas>', `  ${camel}Saga,`);
+// Same codes as the backend module generator (`<plural-kebab>.<action>`).
 insertAtMarker(
-  join(SRC, 'config', 'navigation.ts'),
-  '  // <generator:navigation>',
-  `  { labelKey: '${camel}', href: '/${name}'${adminOnly ? ", roles: ['admin']" : ''} },`,
+  join(SRC, 'config', 'permissions.ts'),
+  '  // <generator:permissions>',
+  `  ${camel}: {\n    read: '${name}.read',\n    create: '${name}.create',\n    update: '${name}.update',\n    delete: '${name}.delete',\n  },`,
 );
 insertAtMarker(
   join(SRC, 'config', 'routes.ts'),
@@ -301,15 +330,19 @@ insertAtMarker(
 const translations = {
   id: {
     subtitle: `Daftar ${title.toLowerCase()}.`,
+    searchPlaceholder: `Cari ${title.toLowerCase()}…`,
     caption: `Daftar ${title}`,
     name: 'Nama',
+    description: 'Deskripsi',
     createdAt: 'Dibuat',
     empty: 'Belum ada data.',
   },
   en: {
     subtitle: `List of ${title.toLowerCase()}.`,
+    searchPlaceholder: `Search ${title.toLowerCase()}…`,
     caption: `${title} list`,
     name: 'Name',
+    description: 'Description',
     createdAt: 'Created',
     empty: 'No data yet.',
   },
@@ -317,11 +350,17 @@ const translations = {
 for (const [locale, text] of Object.entries(translations)) {
   const file = join(SRC, 'i18n', 'messages', `${locale}.json`);
   const messages = JSON.parse(readFileSync(file, 'utf8'));
-  messages.nav[camel] = title;
   messages[camel] = {
     title,
     subtitle: text.subtitle,
-    table: { caption: text.caption, name: text.name, createdAt: text.createdAt, empty: text.empty },
+    searchPlaceholder: text.searchPlaceholder,
+    table: {
+      caption: text.caption,
+      name: text.name,
+      description: text.description,
+      createdAt: text.createdAt,
+      empty: text.empty,
+    },
   };
   writeFileSync(file, `${JSON.stringify(messages, null, 2)}\n`);
 }
@@ -333,6 +372,7 @@ spawnSync(
     '--write',
     featureDir,
     pageDir,
+    join(SRC, 'config', 'permissions.ts'),
     '--log-level',
     'warn',
   ],
@@ -347,6 +387,11 @@ console.log(`  1. Align src/features/${camel}/types.ts with the backend response
 console.log(`  2. Translate the "${camel}" namespace in src/i18n/messages/id.json and en.json.`);
 console.log(
   `  3. Add create/update/delete actions to slice.ts + saga.ts when needed (see features/users).`,
+);
+console.log('  4. Sign in as administrator, then:');
+console.log(`     - Roles page: give the ${name}.* permissions to the roles that need them`);
+console.log(
+  `     - Menus page: add a dashboard menu with link /${name} and required permission ${name}.read`,
 );
 
 function insertAtMarker(file, marker, text) {

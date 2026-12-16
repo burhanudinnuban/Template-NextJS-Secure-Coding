@@ -1,8 +1,9 @@
 import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/molecules';
-import { RoleGate } from '@/features/auth';
-import { CreateUserForm, UsersTable } from '@/features/users';
+import { PERMISSIONS } from '@/config/permissions';
+import { PermissionGate } from '@/features/auth';
+import { UsersTable } from '@/features/users';
 
 type Props = { params: Promise<{ locale: string }> };
 
@@ -18,10 +19,9 @@ export default async function UsersPage({ params }: Props) {
   return (
     <>
       <PageHeader title={t('title')} subtitle={t('subtitle')} />
-      <RoleGate roles={['admin']}>
-        <CreateUserForm />
+      <PermissionGate allOf={[PERMISSIONS.users.read]}>
         <UsersTable />
-      </RoleGate>
+      </PermissionGate>
     </>
   );
 }

@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import { z } from '@/lib/zod';
 
 /** Translation function for the `validation` namespace. */
 export type ValidationTranslator = (
@@ -44,5 +44,40 @@ export function createChangePasswordSchema(t: ValidationTranslator) {
     });
 }
 
+export function createForgotPasswordSchema(t: ValidationTranslator) {
+  return z.object({
+    email: z.email(t('email')).max(254, t('maxLength', { max: 254 })),
+  });
+}
+
+export function createResetPasswordSchema(t: ValidationTranslator) {
+  return z
+    .object({
+      newPassword: passwordPolicySchema(t),
+      confirmPassword: z.string().min(1, t('required')),
+    })
+    .refine((data) => data.newPassword === data.confirmPassword, {
+      path: ['confirmPassword'],
+      message: t('passwordMismatch'),
+    });
+}
+
+export function createProfileSchema(
+  t: ValidationTranslator,
+  languages: readonly [string, ...string[]],
+) {
+  return z.object({
+    fullName: z
+      .string()
+      .trim()
+      .min(1, t('required'))
+      .max(150, t('maxLength', { max: 150 })),
+    preferredLanguage: z.enum(languages),
+  });
+}
+
 export type LoginFormValues = z.infer<ReturnType<typeof createLoginSchema>>;
 export type ChangePasswordFormValues = z.infer<ReturnType<typeof createChangePasswordSchema>>;
+export type ForgotPasswordFormValues = z.infer<ReturnType<typeof createForgotPasswordSchema>>;
+export type ResetPasswordFormValues = z.infer<ReturnType<typeof createResetPasswordSchema>>;
+export type ProfileFormValues = z.infer<ReturnType<typeof createProfileSchema>>;

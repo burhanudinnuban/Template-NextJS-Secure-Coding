@@ -1,15 +1,14 @@
-import { http, unwrap, unwrapPaginated } from '@/lib/http/client';
-import type { ApiSuccessBody } from '@/lib/http/types';
+import { type ApiSuccessBody, http, unwrap, unwrapPaginated } from '@/lib/api';
 import type { CreateUserPayload, UpdateUserPayload, User, UsersQuery } from './types';
 
 /** Path parameters are always encoded (no path injection via ids). */
 const userPath = (id: string) => `/users/${encodeURIComponent(id)}`;
 
 export const usersApi = {
-  list: ({ page, limit, search }: UsersQuery) =>
+  list: ({ page, limit, search, roleId }: UsersQuery) =>
     unwrapPaginated(
       http.get<ApiSuccessBody<User[]>>('/users', {
-        params: { page, limit, search: search.trim() || undefined },
+        params: { page, limit, search: search.trim() || undefined, roleId: roleId || undefined },
       }),
     ),
 

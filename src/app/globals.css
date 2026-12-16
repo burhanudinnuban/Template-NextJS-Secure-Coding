@@ -1,26 +1,137 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens. Adjust the brand palette here to match the corporate identity —
- * every component uses `brand-*` classes, so one change updates the whole app.
+ * ============================ DESIGN TOKENS ============================
+ * The ONE place to restyle the application. Components only use the token classes below,
+ * so a change here updates every screen, on every device, in light and dark mode.
  * No external fonts are loaded (privacy + strict CSP): the system font stack is used.
+ *
+ * 1. DEVICES — three layouts, mobile first (write the mobile class first, then override):
+ *      mobile   < 768px   no prefix            e.g. `grid-cols-1`
+ *      tablet   ≥ 768px   `tablet:`            e.g. `tablet:grid-cols-2`
+ *      desktop  ≥ 1024px  `desktop:` (laptop)  e.g. `desktop:grid-cols-4`
+ *    Only below a size: `max-tablet:` (mobile only), `max-desktop:` (mobile + tablet).
+ *    Tailwind's default sm/md/lg/xl/2xl prefixes are switched off on purpose so the whole
+ *    code base speaks the same three device names. Keep `src/config/ui.ts` in sync.
+ *
+ * 2. THEME — light / dark / system. Use the semantic colours, not raw slate-* classes:
+ *      bg-canvas (page) · bg-surface (cards) · bg-surface-muted (table head, subtle areas)
+ *      bg-surface-hover (hover) · border-line / border-line-strong (inputs)
+ *      text-fg (headings) · text-fg-soft (body) · text-fg-muted (secondary) · text-fg-subtle
+ *      text-accent / bg-accent-soft / border-accent-line (links, selected states)
+ *    For colour tints that need a dark variant (badges, alerts) use `dark:` explicitly.
+ *    The choice is a cookie (see src/lib/theme.ts) rendered as class "light"/"dark" on
+ *    <html>; without a choice the operating system setting applies (pure CSS, no script).
+ * =========================================================================
  */
+
+/* `dark:` = html.dark, or the OS prefers dark and the user did not choose light. */
+@custom-variant dark {
+  &:where(.dark, .dark *) {
+    @slot;
+  }
+  @media (prefers-color-scheme: dark) {
+    &:where(:not(.light, .light *)) {
+      @slot;
+    }
+  }
+}
+
 @theme {
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 48rem;
+  --breakpoint-desktop: 64rem;
+
+  /* Brand palette — adjust to the corporate identity. */
   --color-brand-50: #eef5ff;
   --color-brand-100: #d9e8ff;
   --color-brand-200: #bcd7ff;
+  --color-brand-300: #8ebdff;
+  --color-brand-400: #5998f5;
   --color-brand-500: #2f7de1;
   --color-brand-600: #1f63c4;
   --color-brand-700: #1a4f9c;
   --color-brand-800: #1a437f;
+  --color-brand-900: #142f5c;
+  --color-brand-950: #0c1d3a;
+
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
 }
 
-html {
+/* Semantic colours: light values first, dark values in `@variant dark`. */
+:root {
+  --canvas: #f8fafc;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --surface-hover: #f1f5f9;
+  --line: #e2e8f0;
+  --line-strong: #cbd5e1;
+  --fg: #0f172a;
+  --fg-soft: #334155;
+  --fg-muted: #64748b;
+  --fg-subtle: #94a3b8;
+  --accent: var(--color-brand-700);
+  --accent-soft: var(--color-brand-50);
+  --accent-line: var(--color-brand-200);
   color-scheme: light;
+
+  @variant dark {
+    --canvas: #020617;
+    --surface: #0f172a;
+    --surface-muted: #162033;
+    --surface-hover: #1e293b;
+    --line: #1e293b;
+    --line-strong: #334155;
+    --fg: #f8fafc;
+    --fg-soft: #cbd5e1;
+    --fg-muted: #94a3b8;
+    --fg-subtle: #64748b;
+    --accent: var(--color-brand-300);
+    --accent-soft: color-mix(in oklab, var(--color-brand-500) 16%, transparent);
+    --accent-line: color-mix(in oklab, var(--color-brand-400) 40%, transparent);
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-surface-hover: var(--surface-hover);
+  --color-line: var(--line);
+  --color-line-strong: var(--line-strong);
+  --color-fg: var(--fg);
+  --color-fg-soft: var(--fg-soft);
+  --color-fg-muted: var(--fg-muted);
+  --color-fg-subtle: var(--fg-subtle);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-line: var(--accent-line);
 }
 
 body {
-  @apply bg-slate-100 font-sans text-slate-900 antialiased;
+  @apply bg-canvas font-sans text-fg antialiased;
+}
+
+/* Native <dialog> fades in (no inline styles needed, CSP friendly). */
+dialog[open] {
+  animation: dialog-in 150ms ease-out;
+}
+
+@keyframes dialog-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  dialog[open] {
+    animation: none;
+  }
 }

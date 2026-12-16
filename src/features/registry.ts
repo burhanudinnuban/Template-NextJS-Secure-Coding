@@ -8,20 +8,34 @@ import { authReducer } from './auth/slice';
 import { authSaga } from './auth/saga';
 import { filesReducer } from './files/slice';
 import { filesSaga } from './files/saga';
+import { menusReducer } from './menus/slice';
+import { menusSaga } from './menus/saga';
+import { navigationReducer } from './navigation/slice';
+import { navigationSaga } from './navigation/saga';
+import { rolesReducer } from './roles/slice';
+import { rolesSaga } from './roles/saga';
+import { toastReducer } from './toast/slice';
 import { usersReducer } from './users/slice';
 import { usersSaga } from './users/saga';
 // <generator:imports>
 
 export const featureReducers = {
   auth: authReducer,
+  navigation: navigationReducer,
   users: usersReducer,
+  roles: rolesReducer,
+  menus: menusReducer,
   files: filesReducer,
+  toast: toastReducer,
   // <generator:reducers>
 };
 
 export const featureSagas = [
   authSaga,
+  navigationSaga,
   usersSaga,
+  rolesSaga,
+  menusSaga,
   filesSaga,
   // <generator:sagas>
 ];

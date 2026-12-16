@@ -1,9 +1,15 @@
 /** Application routes (without the locale prefix — next-intl adds it). */
 export const ROUTES = {
   home: '/',
+  about: '/about',
+  contact: '/contact',
   login: '/login',
+  forgotPassword: '/forgot-password',
+  resetPassword: '/reset-password',
   dashboard: '/dashboard',
   users: '/users',
+  roles: '/roles',
+  menus: '/menus',
   files: '/files',
   profile: '/profile',
 } as const;
@@ -12,12 +18,18 @@ export const ROUTES = {
 export const PROTECTED_ROUTE_PREFIXES = [
   ROUTES.dashboard,
   ROUTES.users,
+  ROUTES.roles,
+  ROUTES.menus,
   ROUTES.files,
   ROUTES.profile,
   // <generator:protected-routes>
 ];
 
-/** Routes only for visitors without a session (redirect to the dashboard otherwise). */
+/**
+ * Routes only for visitors without a session (redirect to the dashboard otherwise).
+ * Forgot/reset password are deliberately NOT here: a reset link must keep working even if
+ * the browser still holds an (old) session.
+ */
 export const GUEST_ONLY_ROUTES = [ROUTES.login];
 
 /**

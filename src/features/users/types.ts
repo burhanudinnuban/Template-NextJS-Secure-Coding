@@ -1,22 +1,25 @@
-import type { Role, User } from '../auth/types';
+import type { RoleSummary, User } from '../auth/types';
 
-export type { Role, User };
+export type { RoleSummary, User };
 
 export interface UsersQuery {
   page: number;
   limit: number;
   search: string;
+  /** Only users holding this role ('' = all). */
+  roleId: string;
 }
 
 export interface CreateUserPayload {
   email: string;
   fullName: string;
   password: string;
-  role: Role;
+  /** Omitted = the default role (`user`). */
+  roleIds?: string[];
 }
 
 export interface UpdateUserPayload {
   fullName?: string;
-  role?: Role;
+  roleIds?: string[];
   isActive?: boolean;
 }

@@ -3,7 +3,7 @@
 import { type ReactNode, useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
 import { signedOut } from '@/features/auth/slice';
-import { onSessionExpired } from '@/lib/http/client';
+import { onSessionExpired } from '@/lib/api';
 import { makeStore } from './index';
 
 export function StoreProvider({ children }: { children: ReactNode }) {
