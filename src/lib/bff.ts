@@ -38,6 +38,10 @@ const FORWARDED_RESPONSE_HEADERS = [
   'content-type',
   'retry-after',
   'x-request-id',
+  // API versioning: set on deprecated endpoints (visible in the browser's DevTools).
+  'deprecation',
+  'sunset',
+  'link',
 ] as const;
 
 export function pickHeaders(source: Headers, allowed: readonly string[]): Headers {
@@ -62,7 +66,8 @@ const IP_PATTERN = /^[0-9a-f:.]{2,45}$/i;
  *
  * DEPLOYMENT REQUIREMENT: Next.js must run behind a reverse proxy that sets/appends
  * X-Forwarded-For. Next.js only fills the header itself when it is MISSING, so if Next.js is
- * exposed directly, a client could choose its own IP (bypassing per-IP rate limits).
+ * exposed directly, a client could choose its own IP (bypassing per-IP rate limits and the
+ * backend's IP allow-list).
  */
 export function getClientIp(headers: Headers, trustedHops: number): string | null {
   const chain = (headers.get('x-forwarded-for') ?? '')
@@ -105,11 +110,15 @@ export async function proxyToBackend(request: NextRequest, segments: string[]): 
     return errorResponse(404, 'NOT_FOUND');
   }
 
-  const headers = pickHeaders(request.headers, FORWARDED_REQUEST_HEADERS);
   const clientIp = getClientIp(request.headers, BFF_TRUSTED_PROXY_HOPS);
-  if (clientIp) {
-    headers.set('x-forwarded-for', clientIp);
+  if (!clientIp) {
+    // Fail closed: without a client address the backend would see this server's own address,
+    // which must be allow-listed for server-side rendering — bypassing the backend's IP
+    // allow-list and per-IP rate limits.
+    return errorResponse(403, 'IP_NOT_ALLOWED');
   }
+  const headers = pickHeaders(request.headers, FORWARDED_REQUEST_HEADERS);
+  headers.set('x-forwarded-for', clientIp);
 
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
   const init: RequestInit & { duplex?: 'half' } = {

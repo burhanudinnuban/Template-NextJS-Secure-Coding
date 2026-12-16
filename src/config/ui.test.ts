@@ -1,4 +1,3 @@
-import { describe, expect, it } from 'vitest';
 import { deviceForWidth } from './ui';
 
 describe('deviceForWidth', () => {

@@ -18,6 +18,7 @@ export const PERMISSIONS = {
   files: { read: 'files.read', write: 'files.write', manageAll: 'files.manage-all' },
   audit: { read: 'audit.read' },
   integrations: { read: 'integrations.read' },
+  ipWhitelist: { read: 'ip-whitelist.read', manage: 'ip-whitelist.manage' },
   // <generator:permissions>
 } as const;
 

@@ -252,7 +252,9 @@
     "min": "Minimal {min}.",
     "max": "Maksimal {max}.",
     "minItems": "Pilih minimal {min}.",
-    "maxItems": "Pilih maksimal {max}."
+    "maxItems": "Pilih maksimal {max}.",
+    "ipNetwork": "Masukkan alamat IP atau jaringan CIDR yang valid, mis. 203.0.113.10 atau 10.20.0.0/16. Bit host harus nol; paling luas /8 (IPv4) atau /32 (IPv6).",
+    "futureDate": "Pilih waktu di masa depan."
   },
   "errors": {
     "NETWORK_ERROR": "Tidak dapat terhubung ke server. Periksa koneksi Anda.",
@@ -271,7 +273,8 @@
       "title": "Terjadi kesalahan",
       "description": "Maaf, halaman ini tidak dapat ditampilkan. Silakan coba lagi.",
       "retry": "Coba lagi"
-    }
+    },
+    "IP_NOT_ALLOWED": "Alamat IP Anda tidak diizinkan memakai layanan ini. Hubungi administrator dan sertakan Request ID."
   },
   "roles": {
     "title": "Peran & hak akses",
@@ -506,5 +509,69 @@
     "light": "Terang",
     "dark": "Gelap",
     "system": "Ikuti sistem"
+  },
+  "ipWhitelist": {
+    "title": "IP Whitelist",
+    "subtitle": "Hanya alamat IP yang terdaftar yang boleh memakai API. Daftar master diatur di konfigurasi server (.env); entri di sini menambahkannya.",
+    "searchPlaceholder": "Cari alamat atau label…",
+    "current": {
+      "title": "Akses Anda saat ini",
+      "description": "Pastikan Anda tidak menghapus atau menonaktifkan entri yang sedang Anda pakai — sistem akan menolaknya.",
+      "yourIp": "IP Anda",
+      "unknown": "Tidak diketahui",
+      "allowedBy": "Diizinkan melalui",
+      "source": {
+        "master": "Daftar master (.env)",
+        "database": "Entri di daftar ini",
+        "disabled": "IP whitelist nonaktif",
+        "none": "Tidak lagi diizinkan"
+      },
+      "disabledHint": "IP whitelist sedang nonaktif (IP_WHITELIST_ENABLED=false): semua alamat IP boleh memakai API. Aktifkan di .env untuk production.",
+      "masterTitle": "Daftar IP master",
+      "masterHint": "Diatur oleh administrator server melalui IP_WHITELIST_MASTER di .env. Selalu diizinkan dan tidak bisa diubah atau dihapus dari aplikasi."
+    },
+    "table": {
+      "caption": "Daftar IP yang diizinkan",
+      "address": "Alamat / jaringan",
+      "label": "Label",
+      "status": "Status",
+      "expiresAt": "Kedaluwarsa",
+      "noExpiry": "Tanpa batas",
+      "empty": "Belum ada IP tambahan",
+      "emptyHint": "Saat ini hanya daftar master yang boleh memakai API."
+    },
+    "status": {
+      "active": "Aktif",
+      "inactive": "Nonaktif",
+      "expired": "Kedaluwarsa"
+    },
+    "actions": {
+      "add": "Tambah IP",
+      "activate": "Aktifkan",
+      "deactivate": "Nonaktifkan"
+    },
+    "form": {
+      "createTitle": "Tambah IP yang diizinkan",
+      "editTitle": "Ubah {address}",
+      "subtitle": "Perubahan langsung berlaku di semua server dan tercatat di audit log.",
+      "cidr": "Alamat IP / jaringan CIDR",
+      "cidrHint": "Contoh: 203.0.113.10 (satu alamat) atau 10.20.0.0/16 (satu jaringan).",
+      "label": "Label",
+      "labelHint": "Siapa atau apa yang memakai alamat ini, mis. Kantor pusat.",
+      "description": "Keterangan",
+      "expiresAt": "Berlaku sampai",
+      "expiresAtHint": "Opsional, untuk akses sementara. Kosongkan bila tanpa batas.",
+      "isActive": "Aktif",
+      "isActiveHint": "Entri yang nonaktif tetap tersimpan tetapi tidak memberi akses."
+    },
+    "deleteTitle": "Hapus {address}?",
+    "deleteDescription": "Klien dari alamat ini tidak bisa memakai API lagi, kecuali alamatnya tercakup daftar master atau entri lain.",
+    "toast": {
+      "created": "IP berhasil ditambahkan.",
+      "updated": "Perubahan disimpan.",
+      "deleted": "IP dihapus dari daftar.",
+      "activated": "Entri diaktifkan.",
+      "deactivated": "Entri dinonaktifkan."
+    }
   }
 }

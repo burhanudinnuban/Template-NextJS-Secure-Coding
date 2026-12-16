@@ -22,7 +22,10 @@ import {
 } from './slice';
 import { MENU_AREAS, type Menu, type MenuArea } from './types';
 
-type Row = { menu: Menu; depth: 0 | 1 };
+interface Row {
+  menu: Menu;
+  depth: 0 | 1;
+}
 type Editing = { menu: Menu | null; area: MenuArea } | undefined;
 
 /** Menu administration: one tab per area (public website / dashboard). */

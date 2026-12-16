@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import { getTranslations } from 'next-intl/server';
 import { Icon, type IconName } from '@/components/atoms';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 const CHANNELS: { key: string; icon: IconName }[] = [
   { key: 'support', icon: 'mail' },

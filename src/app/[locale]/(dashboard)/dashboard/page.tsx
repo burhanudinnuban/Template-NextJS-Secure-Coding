@@ -4,7 +4,9 @@ import { Card, CardHeader, Icon } from '@/components/atoms';
 import { AccountStats, WelcomeCard } from '@/features/auth';
 import { QuickLinks } from '@/features/navigation';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 const TIPS = ['password', 'signOut', 'sessions'] as const;
 

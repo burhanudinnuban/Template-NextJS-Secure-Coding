@@ -208,6 +208,27 @@ http.interceptors.response.use(undefined, async (error: unknown) => {
   return http.request(config);
 });
 
+// ---------- API versions ----------
+const VERSION_SUFFIX = /\/v\d+$/;
+
+/**
+ * Base path of another API version, for an endpoint whose NEW version you want to use while
+ * the rest of the app stays on the default version (NEXT_PUBLIC_API_BASE_PATH, e.g. /api/v1):
+ *
+ *   http.get(`/users/${id}`, { baseURL: apiVersionBase(2) })   // -> /api/v2/users/:id
+ *
+ * See the backend's docs/API-VERSIONING.md for when a new version is created.
+ */
+export function apiVersionBase(version: number): string {
+  if (!Number.isInteger(version) || version < 1 || version > 99) {
+    throw new Error(`Invalid API version: ${version}`);
+  }
+  if (!VERSION_SUFFIX.test(env.apiBasePath)) {
+    throw new Error('NEXT_PUBLIC_API_BASE_PATH must end with /v<number>, e.g. /api/v1');
+  }
+  return env.apiBasePath.replace(VERSION_SUFFIX, `/v${version}`);
+}
+
 // ---------- Envelope helpers ----------
 /** `{ success, data }` -> `data` */
 export async function unwrap<T>(request: Promise<AxiosResponse<ApiSuccessBody<T>>>): Promise<T> {

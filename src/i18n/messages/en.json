@@ -252,7 +252,9 @@
     "min": "At least {min}.",
     "max": "At most {max}.",
     "minItems": "Select at least {min}.",
-    "maxItems": "Select at most {max}."
+    "maxItems": "Select at most {max}.",
+    "ipNetwork": "Enter a valid IP address or CIDR network, e.g. 203.0.113.10 or 10.20.0.0/16. Host bits must be zero; at most /8 (IPv4) or /32 (IPv6).",
+    "futureDate": "Choose a time in the future."
   },
   "errors": {
     "NETWORK_ERROR": "Cannot reach the server. Check your connection.",
@@ -271,7 +273,8 @@
       "title": "Something went wrong",
       "description": "Sorry, this page cannot be displayed. Please try again.",
       "retry": "Try again"
-    }
+    },
+    "IP_NOT_ALLOWED": "Your IP address is not allowed to use this service. Contact the administrator and include the Request ID."
   },
   "roles": {
     "title": "Roles & permissions",
@@ -506,5 +509,69 @@
     "light": "Light",
     "dark": "Dark",
     "system": "System"
+  },
+  "ipWhitelist": {
+    "title": "IP Whitelist",
+    "subtitle": "Only listed IP addresses may use the API. The master list is set in the server configuration (.env); entries here are added on top of it.",
+    "searchPlaceholder": "Search address or label…",
+    "current": {
+      "title": "Your current access",
+      "description": "Do not delete or deactivate the entry you are connected through — the system refuses it.",
+      "yourIp": "Your IP",
+      "unknown": "Unknown",
+      "allowedBy": "Allowed by",
+      "source": {
+        "master": "Master list (.env)",
+        "database": "An entry in this list",
+        "disabled": "IP whitelist disabled",
+        "none": "No longer allowed"
+      },
+      "disabledHint": "The IP whitelist is disabled (IP_WHITELIST_ENABLED=false): every IP address may use the API. Enable it in .env for production.",
+      "masterTitle": "Master IP list",
+      "masterHint": "Set by the server administrator in IP_WHITELIST_MASTER (.env). Always allowed and cannot be changed or removed from the application."
+    },
+    "table": {
+      "caption": "Allowed IP addresses",
+      "address": "Address / network",
+      "label": "Label",
+      "status": "Status",
+      "expiresAt": "Expires",
+      "noExpiry": "Never",
+      "empty": "No additional IPs yet",
+      "emptyHint": "Only the master list may use the API at the moment."
+    },
+    "status": {
+      "active": "Active",
+      "inactive": "Inactive",
+      "expired": "Expired"
+    },
+    "actions": {
+      "add": "Add IP",
+      "activate": "Activate",
+      "deactivate": "Deactivate"
+    },
+    "form": {
+      "createTitle": "Add an allowed IP",
+      "editTitle": "Edit {address}",
+      "subtitle": "Changes apply immediately on every server and are recorded in the audit log.",
+      "cidr": "IP address / CIDR network",
+      "cidrHint": "Example: 203.0.113.10 (one address) or 10.20.0.0/16 (a network).",
+      "label": "Label",
+      "labelHint": "Who or what uses this address, e.g. Head office.",
+      "description": "Description",
+      "expiresAt": "Valid until",
+      "expiresAtHint": "Optional, for temporary access. Leave empty for no expiry.",
+      "isActive": "Active",
+      "isActiveHint": "Inactive entries are kept but grant no access."
+    },
+    "deleteTitle": "Delete {address}?",
+    "deleteDescription": "Clients from this address can no longer use the API, unless the master list or another entry covers it.",
+    "toast": {
+      "created": "IP added.",
+      "updated": "Changes saved.",
+      "deleted": "IP removed from the list.",
+      "activated": "Entry activated.",
+      "deactivated": "Entry deactivated."
+    }
   }
 }

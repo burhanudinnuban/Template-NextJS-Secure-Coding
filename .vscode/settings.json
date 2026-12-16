@@ -1,0 +1,30 @@
+{
+  // Secure coding standard: problems are shown while typing, and every save
+  // 1) applies ESLint auto-fixes (eslint.config.mjs: strict type-aware TypeScript, Next.js, security)
+  // 2) formats with Prettier (.prettierrc).
+  // Install the recommended extensions when VS Code asks (.vscode/extensions.json).
+  "editor.formatOnSave": true,
+  "editor.defaultFormatter": "esbenp.prettier-vscode",
+  "editor.codeActionsOnSave": {
+    "source.fixAll.eslint": "explicit",
+    "source.organizeImports": "never"
+  },
+  "eslint.run": "onType",
+  "eslint.validate": ["javascript", "javascriptreact", "typescript", "typescriptreact"],
+  "prettier.requireConfig": true,
+  "typescript.tsdk": "node_modules/typescript/lib",
+  "typescript.enablePromptUseWorkspaceTsdk": true,
+  // Tailwind class completion inside cn(...) and tailwind-aware CSS.
+  "tailwindCSS.classFunctions": ["cn"],
+  "files.associations": { "*.css": "tailwindcss" },
+  // i18n Ally: shows translations inline and flags missing keys.
+  "i18n-ally.localesPaths": ["src/i18n/messages"],
+  "i18n-ally.keystyle": "nested",
+  "i18n-ally.sourceLanguage": "id",
+  "i18n-ally.displayLanguage": "id",
+  "files.eol": "\n",
+  "files.insertFinalNewline": true,
+  "files.trimTrailingWhitespace": true,
+  "[markdown]": { "files.trimTrailingWhitespace": false },
+  "search.exclude": { ".next": true, "coverage": true }
+}

@@ -6,7 +6,9 @@ import { ROUTES } from '@/config/routes';
 import { ForgotPasswordForm } from '@/features/auth';
 import { Link } from '@/i18n/navigation';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

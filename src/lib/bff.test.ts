@@ -1,4 +1,5 @@
-import { buildBackendUrl, getClientIp, pickHeaders } from './bff';
+import { NextRequest } from 'next/server';
+import { buildBackendUrl, getClientIp, pickHeaders, proxyToBackend } from './bff';
 
 describe('getClientIp (X-Forwarded-For spoofing protection)', () => {
   const headers = (xff: string) => new Headers({ 'x-forwarded-for': xff });
@@ -44,5 +45,48 @@ describe('BFF proxy helpers', () => {
     expect(result.get('accept')).toBe('json');
     expect(result.has('host')).toBe(false);
     expect(result.has('x-custom')).toBe(false);
+  });
+});
+
+describe('proxyToBackend', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    fetchMock.mockReset();
+    fetchMock.mockResolvedValue(new Response(null, { status: 204 }));
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  const request = (headers: Record<string, string>) =>
+    new NextRequest('http://localhost:3000/api/v1/users', { headers });
+
+  it('forwards exactly one client address, taken from the nearest trusted proxy', async () => {
+    const response = await proxyToBackend(
+      request({ 'x-forwarded-for': '1.1.1.1, 203.0.113.9', 'x-custom': 'dropped' }),
+      ['v1', 'users'],
+    );
+
+    expect(response.status).toBe(204);
+    const init = fetchMock.mock.calls[0]?.[1];
+    const sent = new Headers(init?.headers);
+    expect(sent.get('x-forwarded-for')).toBe('203.0.113.9');
+    expect(sent.get('x-custom')).toBeNull();
+  });
+
+  it('fails closed when the client address is unknown (never sends the request as itself)', async () => {
+    const missing = await proxyToBackend(request({}), ['v1', 'users']);
+    const forged = await proxyToBackend(request({ 'x-forwarded-for': 'not-an-ip' }), [
+      'v1',
+      'users',
+    ]);
+
+    expect(missing.status).toBe(403);
+    expect(forged.status).toBe(403);
+    expect(fetchMock).not.toHaveBeenCalled();
+    await expect(missing.json()).resolves.toMatchObject({ error: { code: 'IP_NOT_ALLOWED' } });
   });
 });

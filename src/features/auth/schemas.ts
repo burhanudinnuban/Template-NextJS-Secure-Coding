@@ -40,7 +40,7 @@ export function createChangePasswordSchema(t: ValidationTranslator) {
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
       path: ['confirmPassword'],
-      message: t('passwordMismatch'),
+      error: t('passwordMismatch'),
     });
 }
 
@@ -58,7 +58,7 @@ export function createResetPasswordSchema(t: ValidationTranslator) {
     })
     .refine((data) => data.newPassword === data.confirmPassword, {
       path: ['confirmPassword'],
-      message: t('passwordMismatch'),
+      error: t('passwordMismatch'),
     });
 }
 

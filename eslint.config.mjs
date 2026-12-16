@@ -1,10 +1,12 @@
-// ESLint flat config.
+// ESLint flat config — strict, type-aware TypeScript + Next.js + security rules.
+// VS Code shows problems while typing and fixes + formats on save (.vscode/settings.json).
 // Security rules are part of the secure coding standard — never disable them without an
 // inline comment explaining why, reviewed in the pull request.
 import { defineConfig, globalIgnores } from 'eslint/config';
 import nextVitals from 'eslint-config-next/core-web-vitals';
 import nextTs from 'eslint-config-next/typescript';
 import security from 'eslint-plugin-security';
+import tseslint from 'typescript-eslint';
 
 // zod must be configured for the strict CSP first (see src/lib/zod.ts).
 const ZOD_IMPORT = {
@@ -15,6 +17,15 @@ const ZOD_IMPORT = {
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  // Strictest typescript-eslint presets (type-aware): unsafe `any`, floating/misused promises,
+  // unnecessary conditions, non-null assertions, deprecated APIs, ...
+  ...tseslint.configs.strictTypeChecked,
+  ...tseslint.configs.stylisticTypeChecked,
+  {
+    languageOptions: {
+      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+    },
+  },
   security.configs.recommended,
   {
     rules: {
@@ -51,6 +62,23 @@ export default defineConfig([
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       '@typescript-eslint/consistent-type-imports': ['error', { fixStyle: 'inline-type-imports' }],
+      '@typescript-eslint/restrict-template-expressions': ['error', { allowNumber: true }],
+      '@typescript-eslint/no-confusing-void-expression': ['error', { ignoreArrowShorthand: true }],
+      // react-hook-form: <form onSubmit={handleSubmit(...)}> returns a promise by design.
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
+      // `disabled || loading` is a boolean OR, not a default value.
+      '@typescript-eslint/prefer-nullish-coalescing': [
+        'error',
+        { ignorePrimitives: { boolean: true } },
+      ],
+      // `while (true)` is the standard redux-saga event loop.
+      '@typescript-eslint/no-unnecessary-condition': [
+        'error',
+        { allowConstantLoopConditions: 'only-allowed-literals' },
+      ],
     },
   },
   {
@@ -82,6 +110,35 @@ export default defineConfig([
   {
     files: ['src/lib/zod.ts'],
     rules: { 'no-restricted-imports': 'off' },
+  },
+  {
+    // redux-saga types every `yield` result as `any`; sagas annotate the result explicitly
+    // (`const user: User = yield call(api.me)`), which is as strict as the library allows.
+    files: ['src/features/**/saga.ts', 'src/features/**/saga.test.ts'],
+    rules: { '@typescript-eslint/no-unsafe-assignment': 'off' },
+  },
+  {
+    // Redux Toolkit: action-only reducers (`logoutRequested() {}`) are handled by sagas.
+    files: ['src/features/**/slice.ts'],
+    rules: { '@typescript-eslint/no-empty-function': 'off' },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    rules: {
+      // Vitest globals are enabled (vitest.config.ts). Importing 'vitest' explicitly can load a
+      // second copy on Windows (C: vs c: drive letter) and break the suite.
+      'no-restricted-imports': [
+        'error',
+        { paths: [{ name: 'vitest', message: 'Use the Vitest globals (describe, it, expect, vi).' }] },
+      ],
+      '@typescript-eslint/no-non-null-assertion': 'off',
+      '@typescript-eslint/no-empty-function': 'off',
+    },
+  },
+  {
+    // Config files are plain JavaScript outside the TypeScript project (keep this block last).
+    files: ['**/*.{js,mjs,cjs}'],
+    extends: [tseslint.configs.disableTypeChecked],
   },
   globalIgnores([
     '.next/**',

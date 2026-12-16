@@ -17,6 +17,8 @@ import { rolesSaga } from './roles/saga';
 import { toastReducer } from './toast/slice';
 import { usersReducer } from './users/slice';
 import { usersSaga } from './users/saga';
+import { ipWhitelistReducer } from './ipWhitelist/slice';
+import { ipWhitelistSaga } from './ipWhitelist/saga';
 // <generator:imports>
 
 export const featureReducers = {
@@ -27,6 +29,7 @@ export const featureReducers = {
   menus: menusReducer,
   files: filesReducer,
   toast: toastReducer,
+  ipWhitelist: ipWhitelistReducer,
   // <generator:reducers>
 };
 
@@ -37,5 +40,6 @@ export const featureSagas = [
   rolesSaga,
   menusSaga,
   filesSaga,
+  ipWhitelistSaga,
   // <generator:sagas>
 ];

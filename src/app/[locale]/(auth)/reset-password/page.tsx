@@ -3,7 +3,9 @@ import { getTranslations } from 'next-intl/server';
 import { PageHeader } from '@/components/molecules';
 import { ResetPasswordForm } from '@/features/auth';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

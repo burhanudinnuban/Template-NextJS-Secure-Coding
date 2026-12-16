@@ -5,7 +5,9 @@ import { env } from '@/config/env';
 import { ROUTES } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 const FEATURES: { key: string; icon: IconName }[] = [
   { key: 'security', icon: 'shield' },

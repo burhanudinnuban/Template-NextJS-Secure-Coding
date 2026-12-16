@@ -17,7 +17,8 @@ const ICONS: Record<ThemePreference, IconName> = {
   system: 'monitor',
 };
 
-const subscribeNever = () => () => {};
+/** `useSyncExternalStore` subscription that never fires (the value cannot change). */
+const subscribeNever = () => () => undefined;
 
 /** Light / dark / system switch (segmented control). The choice is kept in a cookie. */
 export function ThemeSwitcher({ className }: { className?: string }) {

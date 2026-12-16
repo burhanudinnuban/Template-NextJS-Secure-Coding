@@ -1,7 +1,8 @@
 # Standar Secure Coding — Frontend
 
 Aturan wajib untuk semua kode frontend yang dibangun dari template ini. Kolom "Implementasi"
-menunjukkan contoh nyatanya di kode.
+menunjukkan contoh nyatanya di kode. Pemetaan ke ISO 27001, OWASP Top 10:2025, CWE Top 25, dan proses
+CVE (backend + frontend): [SECURITY-COMPLIANCE.md](../../backend/docs/SECURITY-COMPLIANCE.md).
 
 ## 1. Kontrol keamanan yang sudah diterapkan
 
@@ -16,7 +17,7 @@ menunjukkan contoh nyatanya di kode.
 | **Clickjacking** | `frame-ancestors 'none'` + `X-Frame-Options: DENY` | `proxy.ts`, `next.config.ts` |
 | **Open redirect** | Parameter `?next=` divalidasi: hanya path relatif situs sendiri, dicek ulang setelah normalisasi & setelah prefix bahasa dibuang | `lib/safe-url.ts`, `i18n/utils.ts` |
 | **SSRF / kebocoran ke host lain** | axios `allowAbsoluteUrls: false`; BFF hanya ke `BACKEND_INTERNAL_URL`, segmen `..` ditolak | `lib/api.ts`, `lib/bff.ts` |
-| **Spoofing IP** | BFF hanya meneruskan IP dari proxy tepercaya terdekat (Next.js wajib di belakang reverse proxy) | `getClientIp()` |
+| **Spoofing IP / bypass IP whitelist** | BFF hanya meneruskan IP dari proxy tepercaya terdekat (Next.js wajib di belakang reverse proxy). Jika IP klien tidak diketahui, request **ditolak** (403), tidak pernah dikirim atas nama server BFF yang ada di master whitelist backend | `getClientIp()`, `proxyToBackend()` |
 | **Endpoint internal** | Health check backend tidak diteruskan BFF ke browser | `buildBackendUrl()` |
 | **Logout massal tak sengaja** | Refresh sesi diserialkan antar-tab (Web Locks) agar tidak terdeteksi sebagai pencurian token | `lib/api.ts` |
 | **Kebocoran rahasia** | Env server-only dipisah (`server-only`), `NEXT_PUBLIC_*` divalidasi & tidak berisi rahasia | `config/server-env.ts`, `config/env.ts` |
@@ -29,6 +30,8 @@ menunjukkan contoh nyatanya di kode.
 | **Pesan error di notifikasi** | Toast hanya menampilkan pesan terjemahan per kode error + Request ID, tidak pernah `error.message` mentah | `features/toast`, `hooks/useErrorMessage.ts` |
 | **Aksi berbahaya tak sengaja** | Hapus / keluar dari semua perangkat wajib konfirmasi dialog | `ConfirmButton` |
 | **Upload berbahaya** | Validasi tipe & ukuran di klien (UX) **dan** di backend (magic number) | `FileDropzone`, backend `FilesService` |
+| **Bug yang berujung celah** | TypeScript strict + ESLint type-aware (`strictTypeChecked`): promise tak ditangani, `any` tidak aman, kondisi yang selalu benar/salah. Dicek saat mengetik, auto-fix saat simpan, dan `--max-warnings=0` di CI | `eslint.config.mjs`, `.vscode/settings.json` |
+| **Header API deprecated** | Header `Deprecation`/`Sunset`/`Link` dari backend diteruskan BFF, sehingga pemakaian API versi lama terlihat | `lib/bff.ts`, `apiVersionBase()` |
 
 ## 2. Aturan wajib (DO / DON'T)
 
@@ -84,5 +87,6 @@ menunjukkan contoh nyatanya di kode.
 - [ ] Komponen di src/components tetap presentational (tanpa store/API)
 - [ ] Semua teks memakai i18n (id & en)
 - [ ] Form divalidasi (zod) dan backend tetap memvalidasi ulang
-- [ ] npm run lint, typecheck, test, build lulus; npm audit bersih
+- [ ] Endpoint versi baru dipakai hanya setelah backend-nya ter-deploy (apiVersionBase)
+- [ ] npm run check dan build lulus; npm audit bersih
 ```

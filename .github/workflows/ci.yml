@@ -27,6 +27,7 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
       - run: npm run test:cov
@@ -44,7 +45,17 @@ jobs:
           node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      # Fails on HIGH/CRITICAL vulnerabilities (CVE) in production dependencies.
       - run: npm run audit:deps
+      # Verifies registry signatures / provenance of the shipped (production) packages
+      # (supply chain). Run `npm audit signatures` locally to include dev tooling as well.
+      - run: npm audit signatures --omit=dev
+      # Software bill of materials (CycloneDX) for vulnerability tracking after release.
+      - run: npm sbom --sbom-format cyclonedx --omit dev > sbom.cdx.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sbom
+          path: sbom.cdx.json
       - uses: gitleaks/gitleaks-action@v2
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

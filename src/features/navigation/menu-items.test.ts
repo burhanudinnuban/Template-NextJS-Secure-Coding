@@ -52,8 +52,8 @@ describe('toNavigationItems', () => {
       ],
       'id',
     );
-    expect(internal?.external).toBe(false);
-    expect(external?.external).toBe(true);
+    expect(internal.external).toBe(false);
+    expect(external.external).toBe(true);
   });
 
   it('ignores unknown icon names', () => {
@@ -61,8 +61,8 @@ describe('toNavigationItems', () => {
       [node({ code: 'a', icon: 'users' }), node({ code: 'b', icon: '<svg onload=x>' })],
       'id',
     );
-    expect(known?.icon).toBe('users');
-    expect(unknown?.icon).toBeUndefined();
+    expect(known.icon).toBe('users');
+    expect(unknown.icon).toBeUndefined();
   });
 });
 

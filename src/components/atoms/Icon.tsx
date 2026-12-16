@@ -66,6 +66,7 @@ const MENU_ICON_PATHS = {
     'M9 12h6',
     'M9 16h4',
   ],
+  globe: [circle(12, 12, 9), 'M3 12h18', 'M12 3a14 14 0 0 1 0 18', 'M12 3a14 14 0 0 0 0 18'],
 } as const satisfies Record<string, readonly string[]>;
 
 /** Icons used by the UI itself (not selectable for menus). */
@@ -93,7 +94,6 @@ const UI_ICON_PATHS = {
   download: ['M12 4v11', 'm7 10 5 5 5-5', 'M5 20h14'],
   upload: ['M12 15V4', 'm7 9 5-5 5 5', 'M5 20h14'],
   power: ['M12 3v9', 'M6.3 6.3a8 8 0 1 0 11.4 0'],
-  globe: [circle(12, 12, 9), 'M3 12h18', 'M12 3a14 14 0 0 1 0 18', 'M12 3a14 14 0 0 0 0 18'],
   clock: [circle(12, 12, 9), 'M12 7v5l3 2'],
   calendar: ['M4 5.5h16V20H4z', 'M4 10h16', 'M8 3v4', 'M16 3v4'],
   monitor: ['M3 4.5h18v12H3z', 'M8 21h8', 'M12 16.5V21'],

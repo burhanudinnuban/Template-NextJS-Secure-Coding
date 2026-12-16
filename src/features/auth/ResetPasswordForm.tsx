@@ -26,7 +26,8 @@ function readTokenFromFragment(): string | null {
   return token && TOKEN_PATTERN.test(token) ? token : null;
 }
 
-const subscribeNever = () => () => {};
+/** `useSyncExternalStore` subscription that never fires (the value cannot change). */
+const subscribeNever = () => () => undefined;
 
 /** The fragment only exists in the browser: render the form on the client only. */
 export function ResetPasswordForm() {
