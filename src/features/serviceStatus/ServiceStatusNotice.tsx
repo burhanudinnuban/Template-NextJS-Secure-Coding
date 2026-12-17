@@ -109,10 +109,7 @@ export function ServiceStatusNotice() {
         <div className="flex items-start gap-4">
           <span className="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-amber-500/10 text-amber-600 ring-1 ring-amber-500/20 dark:text-amber-400">
             <Icon name="cloud-off" size={24} />
-            <span
-              className="absolute -top-0.5 -right-0.5 flex size-3"
-              aria-hidden="true"
-            >
+            <span className="absolute -top-0.5 -right-0.5 flex size-3" aria-hidden="true">
               <span className="absolute inline-flex size-full animate-ping rounded-full bg-amber-400 opacity-75" />
               <span className="relative inline-flex size-3 rounded-full bg-amber-500 ring-2 ring-surface" />
             </span>

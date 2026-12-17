@@ -6,6 +6,7 @@
 export * from './Avatar';
 export * from './Badge';
 export * from './Button';
+export * from './button-variants';
 export * from './Card';
 export * from './Checkbox';
 export * from './Icon';
@@ -17,4 +18,5 @@ export * from './Select';
 export * from './Show';
 export * from './Skeleton';
 export * from './Spinner';
+export * from './Switch';
 export * from './Typography';

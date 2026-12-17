@@ -42,6 +42,7 @@ export function PermissionPicker({
         const editable = group.permissions.filter(canGrant).map((p) => p.code);
         const selectedCount = group.permissions.filter((p) => selected.has(p.code)).length;
         const allSelected = editable.length > 0 && editable.every((code) => selected.has(code));
+        const someSelected = !allSelected && editable.some((code) => selected.has(code));
         return (
           <fieldset key={group.group} className="rounded-lg border border-line">
             <legend className="sr-only">{group.label}</legend>
@@ -55,6 +56,7 @@ export function PermissionPicker({
               <label className="flex items-center gap-1.5 text-xs text-fg-muted">
                 <Checkbox
                   checked={allSelected}
+                  indeterminate={someSelected}
                   disabled={disabled || editable.length === 0}
                   onChange={(event) => toggle(editable, event.target.checked)}
                 />

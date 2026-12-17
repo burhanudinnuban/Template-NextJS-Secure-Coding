@@ -1,89 +1,92 @@
-import type { ButtonHTMLAttributes } from 'react';
-import { cn } from '@/lib/utils';
+'use client';
+
+import { motion, useReducedMotion } from 'motion/react';
+import type { ButtonHTMLAttributes, Ref } from 'react';
+import { SPRING_PRESS } from '@/lib/ease';
+import { buttonClassName, type ButtonStyleOptions } from './button-variants';
+import { Icon, type IconName } from './Icon';
 import { Spinner } from './Spinner';
 
-type Variant = 'primary' | 'secondary' | 'danger' | 'ghost';
-type Size = 'sm' | 'md' | 'lg';
+// Handlers whose signature differs between React DOM and motion (motion owns them).
+type MotionOwned = 'onAnimationStart' | 'onDrag' | 'onDragStart' | 'onDragEnd' | 'style';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: Variant;
-  size?: Size;
-  /** Square button for a single icon. Give it an `aria-label`. */
-  iconOnly?: boolean;
+export interface ButtonProps
+  extends
+    Omit<ButtonHTMLAttributes<HTMLButtonElement>, MotionOwned>,
+    Omit<ButtonStyleOptions, 'className' | 'pressEffect'> {
   /** Shows a spinner and disables the button (prevents double submit). */
   loading?: boolean;
-  fullWidth?: boolean;
+  /** Icon before the label; the loading spinner takes its place (no layout shift). */
+  startIcon?: IconName;
+  /** Icon after the label (e.g. an arrow for "next"). */
+  endIcon?: IconName;
+  /** Scale while pressed. Default 0.97: reads as feedback, not as a squash. */
+  pressScale?: number;
+  ref?: Ref<HTMLButtonElement>;
 }
 
-const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-brand-600 text-white shadow-xs hover:bg-brand-700 focus-visible:outline-brand-600',
-  secondary:
-    'bg-surface text-fg-soft shadow-xs ring-1 ring-inset ring-line-strong hover:bg-surface-muted hover:text-fg focus-visible:outline-brand-600',
-  danger: 'bg-red-600 text-white shadow-xs hover:bg-red-700 focus-visible:outline-red-600',
-  ghost: 'text-fg-soft hover:bg-surface-hover hover:text-fg focus-visible:outline-brand-600',
-};
+const ICON_PX = { sm: 14, md: 16, lg: 18 } as const;
 
-const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-sm',
-  md: 'h-10 px-4 text-sm',
-  lg: 'h-11 px-5 text-base',
-};
-
-const ICON_SIZES: Record<Size, string> = {
-  sm: 'size-8',
-  md: 'size-10',
-  lg: 'size-11',
-};
-
-/** Button look for links (e.g. `<Link className={buttonClassName()}>`). */
-export function buttonClassName({
-  variant = 'primary',
-  size = 'md',
-  iconOnly = false,
-  className,
-}: { variant?: Variant; size?: Size; iconOnly?: boolean; className?: string } = {}): string {
-  return cn(
-    'inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-lg font-medium transition-colors',
-    'focus-visible:outline-2 focus-visible:outline-offset-2',
-    VARIANTS[variant],
-    iconOnly ? ICON_SIZES[size] : SIZES[size],
-    className,
-  );
-}
-
+/**
+ * Button with BeUI press physics (https://beui.dev): a spring scale on pointer AND keyboard
+ * press, colour-only hover. Animations run through the DOM API, never inline `style`
+ * attributes, so the strict CSP stays intact. Respects "reduce motion".
+ */
 export function Button({
   variant = 'primary',
   size = 'md',
+  shape = 'rounded',
   iconOnly = false,
   loading = false,
   fullWidth = false,
+  startIcon,
+  endIcon,
+  pressScale = 0.97,
   type = 'button',
   disabled,
   className,
   children,
+  ref,
   ...props
 }: ButtonProps) {
+  const reduceMotion = useReducedMotion();
+  const inactive = disabled || loading;
+  const spinner = <Spinner size="sm" className="motion-safe:animate-pop-in" />;
+
   return (
-    <button
+    <motion.button
+      ref={ref}
       // Default "button" so a button inside a form never submits it by accident.
       type={type}
-      disabled={disabled || loading}
+      disabled={inactive}
       aria-busy={loading || undefined}
+      whileTap={reduceMotion || inactive ? undefined : { scale: pressScale }}
+      transition={SPRING_PRESS}
       className={buttonClassName({
         variant,
         size,
+        shape,
         iconOnly,
-        className: cn(
-          'disabled:cursor-not-allowed disabled:opacity-60',
-          fullWidth && 'w-full',
-          className,
-        ),
+        fullWidth,
+        pressEffect: 'none',
+        className,
       })}
       {...props}
     >
-      {loading && <Spinner size="sm" />}
-      {/* An icon-only button shows the spinner instead of its icon. */}
-      {!(loading && iconOnly) && children}
-    </button>
+      {iconOnly ? (
+        // An icon-only button shows the spinner instead of its icon.
+        loading ? (
+          spinner
+        ) : (
+          children
+        )
+      ) : (
+        <>
+          {loading ? spinner : startIcon && <Icon name={startIcon} size={ICON_PX[size]} />}
+          {children}
+          {endIcon && <Icon name={endIcon} size={ICON_PX[size]} />}
+        </>
+      )}
+    </motion.button>
   );
 }

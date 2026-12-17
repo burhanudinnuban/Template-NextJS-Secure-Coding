@@ -1,8 +1,24 @@
 // Small framework-free helpers.
+import { clsx, type ClassValue } from 'clsx';
+import { extendTailwindMerge } from 'tailwind-merge';
 
-/** Joins class names, skipping falsy values: cn('a', isActive && 'b') */
-export function cn(...classes: (string | false | null | undefined)[]): string {
-  return classes.filter(Boolean).join(' ');
+/** Teaches tailwind-merge the custom animation/easing tokens from globals.css. */
+const mergeClasses = extendTailwindMerge({
+  extend: {
+    theme: {
+      animate: ['shimmer', 'shake', 'pop-in', 'fade-up'],
+      ease: ['spring', 'drawer'],
+    },
+  },
+});
+
+/**
+ * Joins class names, skipping falsy values, and lets a later Tailwind class override an
+ * earlier one of the same kind: `cn('h-10 px-3', isActive && 'bg-surface', className)`.
+ * (Same helper BeUI / shadcn components expect.)
+ */
+export function cn(...inputs: ClassValue[]): string {
+  return mergeClasses(clsx(inputs));
 }
 
 const UNITS = ['B', 'KB', 'MB', 'GB'] as const;

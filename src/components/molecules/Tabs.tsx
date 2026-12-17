@@ -1,6 +1,8 @@
 'use client';
 
+import { motion, useReducedMotion } from 'motion/react';
 import { type KeyboardEvent, type ReactNode, useId } from 'react';
+import { SPRING_LAYOUT } from '@/lib/ease';
 import { cn } from '@/lib/utils';
 
 export interface TabItem<V extends string> {
@@ -22,6 +24,7 @@ export interface TabsProps<V extends string> {
 /**
  * Accessible tabs (WAI-ARIA tab pattern): arrow keys move between tabs, only the selected
  * tab is in the tab order. Controlled: the parent keeps the selected value.
+ * The underline glides to the selected tab on a spring (BeUI shared-layout motion).
  */
 export function Tabs<V extends string>({
   items,
@@ -31,6 +34,7 @@ export function Tabs<V extends string>({
   children,
 }: TabsProps<V>) {
   const baseId = useId();
+  const reduceMotion = useReducedMotion();
   const tabId = (item: V) => `${baseId}-tab-${item}`;
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
@@ -47,7 +51,9 @@ export function Tabs<V extends string>({
 
   return (
     <div className="space-y-4">
-      <div
+      {/* layoutScroll: the indicator is measured correctly when the tab row is scrolled. */}
+      <motion.div
+        layoutScroll
         role="tablist"
         aria-label={ariaLabel}
         onKeyDown={onKeyDown}
@@ -66,13 +72,21 @@ export function Tabs<V extends string>({
               tabIndex={selected ? 0 : -1}
               onClick={() => onChange(item.value)}
               className={cn(
-                '-mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors',
-                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-brand-600',
+                'relative -mb-px flex items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium whitespace-nowrap transition-colors duration-200 ease-out',
+                'focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
                 selected
-                  ? 'border-brand-600 text-accent'
+                  ? 'border-transparent text-accent'
                   : 'border-transparent text-fg-muted hover:border-line-strong hover:text-fg-soft',
               )}
             >
+              {selected && (
+                <motion.span
+                  aria-hidden="true"
+                  layoutId={reduceMotion ? undefined : `${baseId}-indicator`}
+                  transition={SPRING_LAYOUT}
+                  className="absolute inset-x-0 -bottom-0.5 h-0.5 rounded-full bg-primary"
+                />
+              )}
               {item.label}
               {item.count !== undefined && (
                 <span
@@ -87,7 +101,7 @@ export function Tabs<V extends string>({
             </button>
           );
         })}
-      </div>
+      </motion.div>
       <div id={`${baseId}-panel`} role="tabpanel" aria-labelledby={tabId(value)}>
         {children}
       </div>

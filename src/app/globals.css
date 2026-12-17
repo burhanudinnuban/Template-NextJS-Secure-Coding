@@ -57,6 +57,123 @@
 
   --font-sans:
     ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+
+  /*
+   * 3. MOTION (BeUI, https://beui.dev) — same values as src/lib/ease.ts.
+   *    ease-out     entrances, hovers, colour changes (replaces Tailwind's weaker default)
+   *    ease-spring  physical "settle" with a small overshoot (switch thumb, pop-ins);
+   *                 a CSS linear() sampling of BeUI's spring (stiffness 800, damping 80, mass 4)
+   *    press        utility: scale to 0.97 while pressed (links styled as buttons)
+   *    Every animation here is plain CSS (no inline styles -> strict CSP keeps working) and
+   *    is switched off for people who ask the OS for reduced motion.
+   */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-spring: linear(
+    0,
+    0.035,
+    0.122,
+    0.237,
+    0.365,
+    0.492,
+    0.61,
+    0.715,
+    0.804,
+    0.877,
+    0.933,
+    0.976,
+    1.006,
+    1.025,
+    1.037,
+    1.042,
+    1.043,
+    1.041,
+    1.037,
+    1.031,
+    1.026,
+    1.02,
+    1.015,
+    1.011,
+    1.007,
+    1.005,
+    1.002,
+    1.001,
+    0.999,
+    0.999,
+    1
+  );
+
+  --animate-shimmer: shimmer 2s linear infinite;
+  --animate-shake: shake 0.45s var(--ease-out);
+  --animate-pop-in: pop-in 0.3s var(--ease-spring) both;
+  --animate-fade-up: fade-up 0.35s var(--ease-out) both;
+
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+  /* BeUI input error shake: 0, -6, 6, -4, 4, -2, 0 px. */
+  @keyframes shake {
+    0%,
+    100% {
+      transform: translateX(0);
+    }
+    16% {
+      transform: translateX(-6px);
+    }
+    33% {
+      transform: translateX(6px);
+    }
+    50% {
+      transform: translateX(-4px);
+    }
+    66% {
+      transform: translateX(4px);
+    }
+    83% {
+      transform: translateX(-2px);
+    }
+  }
+  @keyframes pop-in {
+    from {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+  @keyframes fade-up {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+/* BeUI press feedback for anything that is not a <Button> (e.g. a link styled as one). */
+@utility press {
+  transition-property: color, background-color, border-color, box-shadow, transform;
+  transition-duration: 150ms;
+  transition-timing-function: var(--ease-out);
+  &:active:not(:disabled) {
+    transform: scale(0.97);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    &:active:not(:disabled) {
+      transform: none;
+    }
+  }
 }
 
 /* Semantic colours: light values first, dark values in `@variant dark`. */
@@ -82,6 +199,29 @@
   --chart-1: #257de0;
   --chart-2: #f47230;
   --chart-3: #00b894;
+  /*
+   * Action colours (BeUI / shadcn names): buttons, checkboxes, switches, focus rings.
+   * Change --primary here and every primary control follows, in both themes.
+   */
+  --primary: var(--color-brand-600);
+  --primary-hover: var(--color-brand-700);
+  --primary-foreground: #ffffff;
+  --ring: var(--color-brand-500);
+  --destructive: #dc2626;
+  --destructive-hover: #b91c1c;
+  --success: #059669;
+  --warning: #d97706;
+  /* Aliases so components copied from beui.dev work unchanged (use the names above in our code). */
+  --background: var(--canvas);
+  --foreground: var(--fg);
+  --card: var(--surface);
+  --card-foreground: var(--fg);
+  --muted: var(--surface-hover);
+  --muted-foreground: var(--fg-muted);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  /* Highlight that sweeps over <Skeleton> placeholders. */
+  --shimmer: rgb(255 255 255 / 0.65);
   color-scheme: light;
 
   @variant dark {
@@ -101,6 +241,10 @@
     --accent: var(--color-brand-300);
     --accent-soft: color-mix(in oklab, var(--color-brand-500) 16%, transparent);
     --accent-line: color-mix(in oklab, var(--color-brand-400) 40%, transparent);
+    --ring: var(--color-brand-400);
+    --success: #34d399;
+    --warning: #fbbf24;
+    --shimmer: rgb(255 255 255 / 0.05);
     color-scheme: dark;
   }
 }
@@ -122,15 +266,35 @@
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-ring: var(--ring);
+  --color-destructive: var(--destructive);
+  --color-destructive-hover: var(--destructive-hover);
+  --color-success: var(--success);
+  --color-warning: var(--warning);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
 }
 
 body {
   @apply bg-canvas font-sans text-fg antialiased;
 }
 
+::selection {
+  background-color: color-mix(in oklab, var(--primary) 22%, transparent);
+}
+
 /* Native <dialog> fades in (no inline styles needed, CSP friendly). */
 dialog[open] {
-  animation: dialog-in 150ms ease-out;
+  animation: dialog-in 220ms var(--ease-out);
 }
 
 @keyframes dialog-in {

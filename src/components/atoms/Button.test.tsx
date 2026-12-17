@@ -1,5 +1,6 @@
 import { fireEvent, render, screen } from '@testing-library/react';
 import { Button } from './Button';
+import { buttonClassName } from './button-variants';
 
 describe('Button', () => {
   it('defaults to type="button" so it never submits a form by accident', () => {
@@ -30,5 +31,34 @@ describe('Button', () => {
       </Button>,
     );
     expect(screen.getByRole('button', { name: 'Delete' })).toBeTruthy();
+  });
+
+  it('swaps the start icon for the spinner while loading (no layout shift)', () => {
+    const { container, rerender } = render(<Button startIcon="plus">Add</Button>);
+    expect(container.querySelectorAll('svg')).toHaveLength(1);
+    expect(screen.queryByRole('status')).toBeNull();
+
+    rerender(
+      <Button startIcon="plus" loading>
+        Add
+      </Button>,
+    );
+    expect(screen.getByRole('status')).toBeTruthy();
+    expect(container.querySelectorAll('button > svg')).toHaveLength(0);
+  });
+
+  it('lets a caller class override the default of the same kind', () => {
+    const classes = buttonClassName({ size: 'md', className: 'h-12 px-8' }).split(' ');
+
+    expect(classes).toContain('h-12');
+    expect(classes).toContain('px-8');
+    expect(classes).not.toContain('h-10');
+    expect(classes).not.toContain('px-4');
+  });
+
+  it('uses the CSS press effect for links but not for the motion button', () => {
+    expect(buttonClassName().split(' ')).toContain('press');
+    render(<Button>Go</Button>);
+    expect(screen.getByRole('button', { name: 'Go' }).className.split(' ')).not.toContain('press');
   });
 });

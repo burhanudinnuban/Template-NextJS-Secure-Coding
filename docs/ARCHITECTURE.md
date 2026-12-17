@@ -130,5 +130,6 @@ Admin ubah peran/menu ──► saga: simpan ──► muat ulang daftar
 | Tanpa web font eksternal | Tidak ada request ke pihak ketiga; CSP tetap `font-src 'self'` |
 | Redux DevTools hanya di development + sanitasi password | Data sensitif tidak bisa dilihat lewat ekstensi browser |
 | Tema lewat cookie + class di `<html>` dari server | Tanpa kedip dan tanpa inline script (CSP ketat tetap berlaku) |
+| Gaya & gerak BeUI: CSS dulu, `motion` hanya untuk gesture/layout | Terasa seperti produk modern, tetapi tanpa atribut `style` di HTML server (CSP ketat). Dijaga oleh test `atoms.csp.test.tsx` |
 | Tiga nama perangkat (`tablet:`, `desktop:`) menggantikan `sm/md/lg/xl` | Satu bahasa yang sama untuk desainer & developer; ukuran diubah di satu tempat |
 | Struktur folder datar | Lebih sedikit lompatan folder; developer baru cepat menemukan file |

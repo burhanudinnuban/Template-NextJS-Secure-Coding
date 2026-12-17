@@ -6,7 +6,7 @@ Base code frontend standar **secure coding PT Waskita Karya**. Pasangan dari rep
 | --- | --- |
 | Framework | Next.js 16 (App Router, Turbopack) + React 19 + TypeScript |
 | State & side effect | Redux Toolkit + **Redux-Saga** |
-| UI | **Atomic Design** (atoms → molecules → organisms → templates → pages) + Tailwind CSS 4 |
+| UI | **Atomic Design** (atoms → molecules → organisms → templates → pages) + Tailwind CSS 4, gaya & gerak [BeUI](https://beui.dev) (`motion`, aman untuk CSP) |
 | Tampilan | Responsif **mobile / tablet / desktop**, mode **terang / gelap / ikuti sistem**, semua warna dari satu file token |
 | Multi bahasa | `next-intl` — Bahasa Indonesia (default) & English, URL `/id/...`, `/en/...` |
 | Form | react-hook-form + zod (pesan validasi diterjemahkan) |
@@ -157,6 +157,9 @@ Aturan singkat:
 - **Mobile dulu**, lalu `tablet:` (≥768px) dan `desktop:` (≥1024px):
   `grid gap-4 tablet:grid-cols-2 desktop:grid-cols-4`. Untuk menyembunyikan per perangkat: `<Show on="mobile">`.
 - Tulis class **lengkap** (jangan `` `tablet:grid-cols-${n}` ``) dan jangan pakai `style={{…}}` (diblokir CSP).
+- Animasi: utamakan CSS (`motion-safe:animate-*`, `ease-out`, `ease-spring`, `press`). Library `motion` hanya
+  untuk `whileTap`/`whileHover`/`layout`. Jangan `initial`/`animate` di elemen yang dirender server
+  ([docs/COMPONENTS.md](docs/COMPONENTS.md) bagian 3).
 - Tombol yang hanya berisi ikon wajib punya `aria-label`.
 
 Membuat manual juga boleh: buat file `<Nama>.tsx` di folder level-nya, lalu tambahkan

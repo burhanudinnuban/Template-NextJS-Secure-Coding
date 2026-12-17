@@ -4,7 +4,7 @@
  * report its own failures as "service unavailable" again.
  */
 export const serviceStatusApi = {
-  async isBackendUp(): Promise<boolean> {
+  isBackendUp: async (): Promise<boolean> => {
     try {
       const response = await fetch('/api/status', {
         cache: 'no-store',
@@ -15,7 +15,9 @@ export const serviceStatusApi = {
         return false;
       }
       const body: unknown = await response.json();
-      return typeof body === 'object' && body !== null && 'backend' in body && body.backend === 'up';
+      return (
+        typeof body === 'object' && body !== null && 'backend' in body && body.backend === 'up'
+      );
     } catch {
       return false;
     }

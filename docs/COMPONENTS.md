@@ -79,6 +79,20 @@ Ubah tampilan seluruh aplikasi dari **satu file**: `src/app/globals.css`.
 | `text-fg-muted` / `text-fg-subtle` | Teks sekunder / keterangan |
 | `text-accent`, `bg-accent-soft`, `border-accent-line` | Link, item terpilih, sorotan |
 
+- **Warna aksi** (nama mengikuti BeUI/shadcn). Ubah `--primary` sekali, semua tombol, checkbox,
+  switch, dan indikator tab ikut berubah di kedua mode:
+
+| Class | Dipakai untuk |
+| --- | --- |
+| `bg-primary`, `hover:bg-primary-hover`, `text-primary-foreground` | Aksi utama (tombol, checkbox, switch) |
+| `outline-ring` / `ring-ring` | Cincin fokus keyboard |
+| `bg-destructive`, `hover:bg-destructive-hover` | Aksi berbahaya (hapus) |
+| `text-success`, `text-warning` | Status (untuk komponen BeUI) |
+
+Token `--background`, `--foreground`, `--card`, `--muted`, `--muted-foreground`, `--border`, dan
+`--border-strong` hanya **alias** supaya komponen yang disalin dari beui.dev langsung cocok. Di kode
+kita sendiri tetap pakai nama di tabel pertama (`bg-surface`, `border-line`, ...).
+
 Aturan:
 
 1. Pakai token di atas, **bukan** `bg-white`, `text-slate-900`, dll. Token otomatis berganti saat mode gelap.
@@ -94,7 +108,47 @@ Cara kerja tema:
   dan **tidak ada inline script** (CSP tetap ketat). Tanpa pilihan, `prefers-color-scheme` dari OS yang berlaku.
 - Kode: `src/lib/theme.ts`, `src/components/molecules/ThemeSwitcher.tsx`, `src/app/[locale]/layout.tsx`.
 
-## 3. Menambah komponen baru
+## 3. Gerak & interaksi (BeUI)
+
+Atom memakai gaya dan "fisika" dari [BeUI](https://beui.dev) (lisensi MIT): tombol mengecil sedikit
+dengan pegas saat ditekan, centang checkbox tergambar, thumb switch memantul halus, skeleton berkilau,
+input bergetar saat menjadi tidak valid, garis tab meluncur ke tab yang dipilih. Semua gerak **dimatikan
+otomatis** bila pengguna memilih "kurangi gerakan" di sistem operasinya.
+
+| Token | Tempat | Dipakai untuk |
+| --- | --- | --- |
+| `ease-out` (`cubic-bezier(0.16, 1, 0.3, 1)`) | `globals.css` | Hover, warna, kemunculan. Menggantikan `ease-out` bawaan Tailwind yang lebih lemah |
+| `ease-spring` | `globals.css` | Gerak dengan sedikit pantulan (thumb switch, *pop-in*). Hasil sampling pegas BeUI ke `linear()` CSS |
+| `press` | `globals.css` | Utility: elemen mengecil ke 97% saat ditekan (dipakai `buttonClassName()` untuk `Link`) |
+| `animate-shimmer`, `animate-shake`, `animate-pop-in`, `animate-fade-up` | `globals.css` | Animasi CSS siap pakai (selalu dengan prefix `motion-safe:`) |
+| `EASE_OUT`, `SPRING_PRESS`, `SPRING_LAYOUT`, ... | `src/lib/ease.ts` | Konfigurasi untuk library `motion` (nilai sama dengan CSS) |
+
+**Pilih CSS dulu, `motion` hanya bila perlu fisika pegas.** Contoh di kode: `Button` (`whileTap`) dan
+garis `Tabs` (`layoutId`) memakai `motion`; selebihnya CSS murni.
+
+Aturan `motion` karena CSP ketat (tanpa `'unsafe-inline'` untuk style):
+
+- ✅ Aman: `whileTap`, `whileHover`, `whileFocus`, `layout`, `layoutId`, `animate()` dari event handler.
+  Animasi berjalan lewat API DOM, bukan atribut `style`.
+- ❌ Jangan: `initial`/`animate`/`style={…}` pada elemen yang ikut dirender server. `motion` akan
+  menulis `style="…"` di HTML dan browser memblokirnya (muncul laporan pelanggaran CSP).
+- ❌ Jangan: `<AnimatePresence mode="popLayout">` (menyisipkan tag `<style>` tanpa nonce).
+- Hormati "kurangi gerakan": `useReducedMotion()` untuk `motion`, prefix `motion-safe:` untuk CSS.
+- Test `src/components/atoms/atoms.csp.test.tsx` merender atom di "server" dan gagal bila ada atribut
+  `style` atau tag `<style>`. Tambahkan contoh komponen baru Anda ke test tersebut.
+
+### Mengambil komponen lain dari beui.dev
+
+1. Buka komponennya di beui.dev → salin kodenya ke `src/components/<level>/<Nama>.tsx`.
+   `@/lib/ease` dan `cn` dari `@/lib/utils` sudah tersedia dengan nama yang sama.
+2. **Baca dan tinjau kodenya** sebelum dipakai (kode pihak ketiga). Buang fitur suara (Web Audio) dan
+   apa pun yang memanggil jaringan.
+3. Sesuaikan dengan aturan CSP di atas, ganti teks bahasa Inggris dengan `useTranslations`, pakai
+   token warna kita.
+4. Bila memakai CLI `npx shadcn add @beui/...`: **tolak** penimpaan `src/lib/utils.ts` (berisi helper
+   lain) dan `globals.css`. Dependensi baru wajib lolos `npm audit`.
+
+## 4. Menambah komponen baru
 
 ```bash
 npm run generate:component -- atoms StatusDot
@@ -127,30 +181,31 @@ Aturan komponen di `src/components`:
   `useTranslations` untuk label umum (`common.*`).
 - Class Tailwind ditulis **lengkap** sebagai string (`'tablet:grid-cols-2'`), jangan dirangkai
   (`` `tablet:grid-cols-${n}` ``) karena Tailwind tidak akan menemukannya.
-- Jangan pakai `style={{…}}` (CSP) — gunakan class.
+- Jangan pakai `style={{…}}` (CSP) — gunakan class. Untuk animasi lihat bagian 3.
 - Varian sebagai peta objek (`const TONES = { neutral: '…', accent: '…' }`), mudah ditambah.
 - Aksesibel: elemen semantik (`button`, `nav`, `dialog`), label/`aria-label` untuk tombol ikon,
   fokus keyboard terlihat (`focus-visible:outline-*`).
 
-## 4. Daftar komponen
+## 5. Daftar komponen
 
 ### Atoms
 | Komponen | Kegunaan |
 | --- | --- |
 | `Avatar` | Inisial nama dengan warna stabil per nama |
-| `Badge` | Label status (`tone`, opsi `dot`) |
-| `Button`, `buttonClassName()` | Tombol (`primary`/`secondary`/`danger`/`ghost`, `sm`/`md`/`lg`, `iconOnly`, `loading`); `buttonClassName` untuk `Link` |
-| `Card`, `CardHeader` | Kotak konten dengan judul, deskripsi, dan aksi |
-| `Checkbox` | Kotak centang |
+| `Badge` | Label status: `tone`, `appearance` (`soft`/`solid`/`outline`), `size`, `dot`, `pulse` (titik berdenyut untuk status "live") |
+| `Button`, `buttonClassName()` | Tombol dengan tekan-pegas: `variant` (`primary`/`secondary`/`outline`/`soft`/`ghost`/`danger`), `size`, `shape` (`rounded`/`pill`), `startIcon`/`endIcon` (spinner menggantikan `startIcon` saat `loading`, tanpa geser), `iconOnly`, `fullWidth`, `pressScale`. `buttonClassName()` untuk `Link` (juga di server component) |
+| `Card`, `CardHeader`, `CARD_TARGET_CLASS` | Kotak konten: `variant` (`outlined`/`muted`/`elevated`), `padding` (`none`/`sm`/`md`), `interactive` (naik saat hover, mengecil saat ditekan), `selected`. Kartu yang bisa diklik: taruh `Link` dengan `className={CARD_TARGET_CLASS}` di dalamnya |
+| `Checkbox` | Kotak centang native (cocok dengan `register`) dengan centang animasi; `indeterminate` untuk "pilih semua" sebagian. `className` mengatur pembungkus (layout) |
 | `Icon` | Ikon SVG bawaan (tanpa library/CDN). Tambah ikon baru di `UI_ICON_PATHS` (ikon menu yang bisa dipilih admin: `MENU_ICON_PATHS`) |
 | `Input`, `fieldClassName()` | Input teks |
 | `Label` | Label form |
 | `Logo` | Logo + nama aplikasi |
-| `ProgressBar` | Progres (mis. upload) |
+| `ProgressBar` | Progres (mis. upload), mengisi dengan halus: `tone`, `size` |
 | `Select` | Dropdown pilihan (opsi `startIcon`, `compact`) |
 | `Show` | Tampilkan konten hanya di perangkat tertentu |
-| `Skeleton` | Placeholder saat memuat |
-| `Spinner` | Indikator memuat |
+| `Skeleton` | Placeholder saat memuat dengan kilau (*shimmer*). Di panel gelap: `className="[--shimmer:rgb(255_255_255/0.08)]"` |
+| `Spinner` | Indikator memuat: `variant` `ring` (busur) / `dots` (tiga titik) |
+| `Switch` | Saklar on/off native (`role="switch"`, cocok dengan `register`), thumb memantul; `size` `sm`/`md` |
 | `Heading`, `Text` | Tipografi |
 
 ### Molecules
@@ -169,7 +224,7 @@ Aturan komponen di `src/components`:
 | `SearchInput` | Input pencarian dengan ikon |
 | `SelectField` | Label + select + pesan |
 | `StatCard` | Kartu angka statistik |
-| `Tabs` | Tab (keyboard: panah kiri/kanan) |
+| `Tabs` | Tab dengan garis aktif yang meluncur (keyboard: panah kiri/kanan) |
 | `ThemeSwitcher` | Pilih tema terang/gelap/sistem |
 
 ### Organisms
@@ -194,7 +249,7 @@ Aturan komponen di `src/components`:
 | `DashboardTemplate` | Halaman setelah login |
 | `PublicTemplate` | Situs publik |
 
-## 5. Notifikasi (toast)
+## 6. Notifikasi (toast)
 
 Hasil aksi (berhasil / gagal) ditampilkan sebagai toast dari saga, bukan dari komponen:
 

@@ -81,7 +81,7 @@ export function Sidebar({ items, ariaLabel, loading = false, externalLabel }: Si
     return (
       <div aria-busy="true" className="space-y-2 px-3">
         {[0, 1, 2, 3, 4].map((index) => (
-          <Skeleton key={index} className="h-9 bg-white/10" />
+          <Skeleton key={index} className="h-9 bg-white/10 [--shimmer:rgb(255_255_255/0.08)]" />
         ))}
       </div>
     );
