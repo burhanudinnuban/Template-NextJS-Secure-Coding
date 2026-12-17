@@ -14,6 +14,12 @@ const ZOD_IMPORT = {
   message: "Import z from '@/lib/zod' (configured for the strict CSP).",
 };
 
+// Imports that climb two or more folders are hard to read and break when files move.
+const NO_DEEP_RELATIVE = {
+  regex: String.raw`^(\.\./){2,}`,
+  message: "Use the '@/' alias instead of '../../' (e.g. '@/components/atoms', '@/lib/utils').",
+};
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
@@ -51,7 +57,7 @@ export default defineConfig([
         },
       ],
       'security/detect-object-injection': 'off', // too many false positives with typed TS code
-      'no-restricted-imports': ['error', { paths: [ZOD_IMPORT] }],
+      'no-restricted-imports': ['error', { paths: [ZOD_IMPORT], patterns: [NO_DEEP_RELATIVE] }],
 
       // --- Readability ---
       eqeqeq: ['error', 'always'],
@@ -90,6 +96,7 @@ export default defineConfig([
         {
           paths: [ZOD_IMPORT],
           patterns: [
+            NO_DEEP_RELATIVE,
             {
               group: [
                 '@/features',
@@ -129,7 +136,12 @@ export default defineConfig([
       // second copy on Windows (C: vs c: drive letter) and break the suite.
       'no-restricted-imports': [
         'error',
-        { paths: [{ name: 'vitest', message: 'Use the Vitest globals (describe, it, expect, vi).' }] },
+        {
+          paths: [
+            { name: 'vitest', message: 'Use the Vitest globals (describe, it, expect, vi).' },
+          ],
+          patterns: [NO_DEEP_RELATIVE],
+        },
       ],
       '@typescript-eslint/no-non-null-assertion': 'off',
       '@typescript-eslint/no-empty-function': 'off',

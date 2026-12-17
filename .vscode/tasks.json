@@ -1,0 +1,66 @@
+{
+  // Create files without typing commands: Ctrl+Shift+P -> "Tasks: Run Task" -> pick a task.
+  // Tasks run `node` directly with the typed name as ONE argument (no shell, nothing to inject);
+  // the generators validate the name themselves.
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Frontend: buat fitur baru",
+      "detail": "slice + saga + API + tabel + halaman + i18n, terdaftar di store & route (npm run generate:feature)",
+      "type": "process",
+      "command": "node",
+      "args": ["src/scripts/generate-feature.mjs", "${input:featureName}"],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Frontend: buat komponen UI",
+      "detail": "Komponen + test + export di index.ts (npm run generate:component)",
+      "type": "process",
+      "command": "node",
+      "args": [
+        "src/scripts/generate-component.mjs",
+        "${input:componentLevel}",
+        "${input:componentName}"
+      ],
+      "options": { "cwd": "${workspaceFolder}" },
+      "problemMatcher": [],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    },
+    {
+      "label": "Frontend: cek semua (format, lint, typecheck, test)",
+      "type": "npm",
+      "script": "check",
+      "problemMatcher": ["$tsc"],
+      "presentation": { "reveal": "always", "panel": "dedicated", "clear": true }
+    }
+  ],
+  "inputs": [
+    {
+      "id": "featureName",
+      "type": "promptString",
+      "description": "Nama fitur: bentuk JAMAK, kebab-case (contoh: work-orders -> halaman /work-orders)"
+    },
+    {
+      "id": "componentLevel",
+      "type": "pickString",
+      "description": "Level komponen",
+      "options": [
+        { "label": "atoms — elemen terkecil (tombol, badge)", "value": "atoms" },
+        {
+          "label": "molecules — gabungan beberapa atom (field form, kartu statistik)",
+          "value": "molecules"
+        },
+        { "label": "organisms — bagian UI lengkap (tabel, modal)", "value": "organisms" },
+        { "label": "templates — tata letak halaman", "value": "templates" }
+      ],
+      "default": "molecules"
+    },
+    {
+      "id": "componentName",
+      "type": "promptString",
+      "description": "Nama komponen, PascalCase (contoh: StatusDot)"
+    }
+  ]
+}

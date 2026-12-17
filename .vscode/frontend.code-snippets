@@ -1,0 +1,301 @@
+// Frontend snippets for VS Code — type the prefix ("fe-") and press Tab.
+// FILE snippets read names from the file name: create the file with the right name first
+// (e.g. work-orders.service.ts), then type the prefix in the empty file.
+// Every snippet is checked to compile and pass ESLint. Guide: docs/MANUAL-CODING.md
+{
+  "fe-component: Presentational component: data via props, no Redux/API (file: <Name>.tsx in src/components/<level>)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-component",
+    "description": "Presentational component: data via props, no Redux/API (file: <Name>.tsx in src/components/<level>)",
+    "body": [
+      "import { cn } from '@/lib/utils';",
+      "",
+      "export interface ${TM_FILENAME_BASE}Props {",
+      "  ${1:label}: ${2:string};",
+      "  className?: string;",
+      "}",
+      "",
+      "/** ${3:What this component shows.} */",
+      "export function ${TM_FILENAME_BASE}({ $1, className }: ${TM_FILENAME_BASE}Props) {",
+      "  return <div className={cn('${4:flex items-center gap-2 text-sm text-fg-soft}', className)}>{$1}</div>;",
+      "}",
+      "$0"
+    ]
+  },
+  "fe-client: Feature component: translations + Redux state + load on mount (file: <Name>.tsx in src/features/<feature>)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-client",
+    "description": "Feature component: translations + Redux state + load on mount (file: <Name>.tsx in src/features/<feature>)",
+    "body": [
+      "'use client';",
+      "",
+      "import { useTranslations } from 'next-intl';",
+      "import { useEffect } from 'react';",
+      "import { Alert } from '@/components/molecules';",
+      "import { useErrorMessage } from '@/hooks/useErrorMessage';",
+      "import { useAppDispatch, useAppSelector } from '@/store/hooks';",
+      "import { ${2:listRequested}, ${3:select${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/pascalcase}/}State} } from './slice';",
+      "",
+      "export function ${TM_FILENAME_BASE}() {",
+      "  const t = useTranslations('${1:${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}}');",
+      "  const dispatch = useAppDispatch();",
+      "  const errorMessage = useErrorMessage();",
+      "  const { error } = useAppSelector($3);",
+      "",
+      "  useEffect(() => {",
+      "    dispatch($2());",
+      "  }, [dispatch]);",
+      "",
+      "  return (",
+      "    <div className=\"space-y-4\">",
+      "      {error && <Alert variant=\"error\">{errorMessage(error)}</Alert>}",
+      "      <p className=\"text-sm text-fg-muted\">{t('${4:subtitle}')}</p>",
+      "      $0",
+      "    </div>",
+      "  );",
+      "}"
+    ]
+  },
+  "fe-page: Dashboard page: metadata + header + permission gate (file: page.tsx in src/app/[locale]/(dashboard)/<route>)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-page",
+    "description": "Dashboard page: metadata + header + permission gate (file: page.tsx in src/app/[locale]/(dashboard)/<route>)",
+    "body": [
+      "import type { Metadata } from 'next';",
+      "import { getTranslations } from 'next-intl/server';",
+      "import { PageHeader } from '@/components/molecules';",
+      "import { PERMISSIONS } from '@/config/permissions';",
+      "import { PermissionGate } from '@/features/auth';",
+      "import { ${3:${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/pascalcase}/}Table} } from '@/features/$1';",
+      "",
+      "interface Props {",
+      "  params: Promise<{ locale: string }>;",
+      "}",
+      "",
+      "export async function generateMetadata({ params }: Props): Promise<Metadata> {",
+      "  const { locale } = await params;",
+      "  const t = await getTranslations({ locale, namespace: '${1:${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}}' });",
+      "  return { title: t('title') };",
+      "}",
+      "",
+      "export default async function ${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/pascalcase}/}Page({ params }: Props) {",
+      "  const { locale } = await params;",
+      "  const t = await getTranslations({ locale, namespace: '$1' });",
+      "  return (",
+      "    <>",
+      "      <PageHeader title={t('title')} subtitle={t('subtitle')} />",
+      "      <PermissionGate allOf={[PERMISSIONS.$1.${2|read,create,update,delete|}]}>",
+      "        <$3 />",
+      "      </PermissionGate>",
+      "    </>",
+      "  );",
+      "}"
+    ]
+  },
+  "fe-schema: Zod form schema with translated messages (file: schemas.ts in src/features/<feature>)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-schema",
+    "description": "Zod form schema with translated messages (file: schemas.ts in src/features/<feature>)",
+    "body": [
+      "import { z } from '@/lib/zod';",
+      "import type { ValidationTranslator } from '../auth/schemas';",
+      "",
+      "export function ${1:item}Schema(t: ValidationTranslator) {",
+      "  return z.object({",
+      "    ${2:name}: z",
+      "      .string()",
+      "      .trim()",
+      "      .min(1, t('required'))",
+      "      .max(${3:150}, t('maxLength', { max: $3 })),",
+      "    $0",
+      "  });",
+      "}",
+      "",
+      "export type ${1/(.*)/${1:/pascalcase}/}FormValues = z.infer<ReturnType<typeof $1Schema>>;"
+    ]
+  },
+  "fe-form: Form react-hook-form + zod; the parent decides what submit does (file: <Name>Form.tsx)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-form",
+    "description": "Form react-hook-form + zod; the parent decides what submit does (file: <Name>Form.tsx)",
+    "body": [
+      "'use client';",
+      "",
+      "import { zodResolver } from '@hookform/resolvers/zod';",
+      "import { useTranslations } from 'next-intl';",
+      "import { useMemo } from 'react';",
+      "import { useForm } from 'react-hook-form';",
+      "import { Button } from '@/components/atoms';",
+      "import { FormActions, FormField } from '@/components/molecules';",
+      "import { type ${2:Item}FormValues, ${3:item}Schema } from './schemas';",
+      "",
+      "export interface ${TM_FILENAME_BASE}Props {",
+      "  defaultValues?: Partial<$2FormValues>;",
+      "  submitting?: boolean;",
+      "  onSubmit: (values: $2FormValues) => void;",
+      "  onCancel: () => void;",
+      "}",
+      "",
+      "export function ${TM_FILENAME_BASE}({ defaultValues, submitting = false, onSubmit, onCancel }: ${TM_FILENAME_BASE}Props) {",
+      "  const t = useTranslations('${1:${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}}');",
+      "  const tCommon = useTranslations('common');",
+      "  const tValidation = useTranslations('validation');",
+      "  const schema = useMemo(() => $3Schema((key, values) => tValidation(key, values)), [tValidation]);",
+      "  const {",
+      "    register,",
+      "    handleSubmit,",
+      "    formState: { errors },",
+      "  } = useForm<$2FormValues>({",
+      "    resolver: zodResolver(schema),",
+      "    defaultValues: { ${4:name}: '', ...defaultValues },",
+      "  });",
+      "",
+      "  return (",
+      "    <form noValidate className=\"space-y-5\" onSubmit={handleSubmit(onSubmit)}>",
+      "      <FormField",
+      "        id=\"${5:item}-$4\"",
+      "        label={t('$4')}",
+      "        required",
+      "        error={errors.$4?.message}",
+      "        {...register('$4')}",
+      "      />",
+      "      $0",
+      "      <FormActions>",
+      "        <Button variant=\"secondary\" onClick={onCancel}>",
+      "          {tCommon('cancel')}",
+      "        </Button>",
+      "        <Button type=\"submit\" loading={submitting}>",
+      "          {tCommon('save')}",
+      "        </Button>",
+      "      </FormActions>",
+      "    </form>",
+      "  );",
+      "}"
+    ]
+  },
+  "fe-test: Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-test",
+    "description": "Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx)",
+    "body": [
+      "import { render, screen } from '@testing-library/react';",
+      "import { ${1:${TM_FILENAME_BASE/\\.test$//}} } from './$1';",
+      "",
+      "describe('$1', () => {",
+      "  it('${2:renders its content}', () => {",
+      "    render(<$1 ${3:label=\"Hello\"} />);",
+      "",
+      "    expect(screen.getByText('${4:Hello}')).toBeTruthy();",
+      "  });",
+      "  $0",
+      "});"
+    ]
+  },
+  "fe-t: const t = useTranslations('namespace')  (client component)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-t",
+    "description": "const t = useTranslations('namespace')  (client component)",
+    "body": [
+      "const ${2:t} = useTranslations('${1:common}');"
+    ]
+  },
+  "fe-tserver: const t = await getTranslations(...)  (server component / page)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-tserver",
+    "description": "const t = await getTranslations(...)  (server component / page)",
+    "body": [
+      "const ${2:t} = await getTranslations({ locale, namespace: '${1:common}' });"
+    ]
+  },
+  "fe-dispatch: const dispatch = useAppDispatch()": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-dispatch",
+    "description": "const dispatch = useAppDispatch()",
+    "body": [
+      "const dispatch = useAppDispatch();"
+    ]
+  },
+  "fe-select: Read Redux state with a selector": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-select",
+    "description": "Read Redux state with a selector",
+    "body": [
+      "const { ${2:items, loading, error} } = useAppSelector(${1:selectState});"
+    ]
+  },
+  "fe-reducers: 3 reducers for one async action: requested / succeeded / failed (inside createSlice reducers)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-reducers",
+    "description": "3 reducers for one async action: requested / succeeded / failed (inside createSlice reducers)",
+    "body": [
+      "${1:save}Requested(state, _action: PayloadAction<${2:SavePayload}>) {",
+      "  state.${3:submitting} = true;",
+      "  state.error = null;",
+      "},",
+      "${1}Succeeded(state) {",
+      "  state.$3 = false;",
+      "},",
+      "${1}Failed(state, action: PayloadAction<ApiError>) {",
+      "  state.$3 = false;",
+      "  state.error = action.payload;",
+      "},"
+    ]
+  },
+  "fe-worker: Saga worker: call the API, success/error toast (in saga.ts)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-worker",
+    "description": "Saga worker: call the API, success/error toast (in saga.ts)",
+    "body": [
+      "function* ${1:save}(action: ReturnType<typeof $1Requested>): SagaIterator {",
+      "  try {",
+      "    yield call(${2:featureApi}.${3:create}, action.payload);",
+      "    yield put($1Succeeded());",
+      "    yield put(showSuccess('${4:feature.toast.saved}'));",
+      "  } catch (error) {",
+      "    const apiError = toApiError(error);",
+      "    yield put($1Failed(apiError));",
+      "    yield put(showError(apiError));",
+      "  }",
+      "}"
+    ]
+  },
+  "fe-watch: Register a worker in the root saga (inside function* <feature>Saga)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-watch",
+    "description": "Register a worker in the root saga (inside function* <feature>Saga)",
+    "body": [
+      "yield takeLatest(${1:save}Requested.type, ${2:$1});"
+    ]
+  },
+  "fe-api-call: API method (inside the <feature>Api object in api.ts)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-api-call",
+    "description": "API method (inside the <feature>Api object in api.ts)",
+    "body": [
+      "${1:create}: (${2:payload}: ${3:Payload}) =>",
+      "  unwrap(http.${4|post,patch,put|}<ApiSuccessBody<${5:Item}>>('/${6:resource}', $2)),"
+    ]
+  },
+  "fe-field: Form field wired to react-hook-form": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-field",
+    "description": "Form field wired to react-hook-form",
+    "body": [
+      "<FormField",
+      "  id=\"${1:field}\"",
+      "  label={t('$1')}",
+      "  ${2:required}",
+      "  error={errors.$1?.message}",
+      "  {...register('$1')}",
+      "/>"
+    ]
+  },
+  "fe-toast: Toast from a saga (success / error)": {
+    "scope": "typescript,typescriptreact",
+    "prefix": "fe-toast",
+    "description": "Toast from a saga (success / error)",
+    "body": [
+      "yield put(${1|showSuccess,showError|}(${2:'feature.toast.saved'}));"
+    ]
+  }
+}

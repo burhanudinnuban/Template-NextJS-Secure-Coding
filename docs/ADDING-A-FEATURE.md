@@ -1,5 +1,9 @@
 # Menambah Fitur, Halaman, Bahasa, dan Komponen
 
+> Menulis dengan tangan? Snippet `fe-page`, `fe-schema`, `fe-form`, `fe-reducers`, `fe-worker`,
+> `fe-watch`, dan `fe-api-call` membuat kerangka setiap langkah di bawah dalam satu `Tab`. Lihat
+> [MANUAL-CODING.md](MANUAL-CODING.md).
+
 ## 1. Fitur baru (disarankan: generator)
 
 Buat endpoint di backend dulu (`npm run generate:module -- work-order` di repo backend), lalu:

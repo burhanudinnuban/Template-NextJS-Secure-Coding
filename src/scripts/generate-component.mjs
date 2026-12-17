@@ -212,7 +212,6 @@ const TESTS = {
 };
 
 const TEST = `import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
 import { ${name} } from './${name}';
 
 describe('${name}', () => {

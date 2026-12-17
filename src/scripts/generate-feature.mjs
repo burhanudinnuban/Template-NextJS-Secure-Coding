@@ -277,7 +277,9 @@ import { PERMISSIONS } from '@/config/permissions';
 import { PermissionGate } from '@/features/auth';
 import { ${pascal}Table } from '@/features/${camel}';
 
-type Props = { params: Promise<{ locale: string }> };
+interface Props {
+  params: Promise<{ locale: string }>;
+}
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale } = await params;

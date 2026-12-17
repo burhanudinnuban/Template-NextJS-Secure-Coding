@@ -60,6 +60,20 @@ CI menjalankan aturan yang sama dengan `--max-warnings=0`, jadi kode yang lolos 
 Sebelum push: `npm run check`. Menonaktifkan aturan hanya boleh per baris dengan alasan:
 `// eslint-disable-next-line <aturan> -- <alasan>`.
 
+## Coding manual lebih cepat
+
+- **Tanpa mengetik perintah**: `Ctrl+Shift+P` → *Tasks: Run Task* → *Frontend: buat fitur baru*,
+  *buat komponen UI*, atau *cek semua*.
+- **Snippet `fe-`**: buat file (mis. `components/atoms/StatusDot.tsx`), lalu ketik `fe-component` +
+  `Tab`. Nama komponen diambil dari nama file. Tersedia juga `fe-page`, `fe-schema` + `fe-form`,
+  `fe-reducers`/`fe-worker`/`fe-watch`/`fe-api-call` untuk aksi async, `fe-t`, `fe-field`, `fe-toast`.
+- **Import tanpa `../../`**: pakai `@/...`. ESLint menandai `../../`, dan memindahkan file memperbarui
+  import-nya.
+- Explorer lebih ringkas: `X.test.tsx` terlipat di bawah `X.tsx`.
+
+Panduan lengkap (peta folder, pola nama file, semua snippet, shortcut):
+[docs/MANUAL-CODING.md](docs/MANUAL-CODING.md).
+
 ## Struktur folder
 
 ```text
@@ -288,6 +302,7 @@ backend versi baru berjalan.
 - [ARCHITECTURE.md](docs/ARCHITECTURE.md): arsitektur, atomic design, alur data Redux-Saga, BFF
 - [SECURE-CODING.md](docs/SECURE-CODING.md): **standar secure coding frontend** dan checklist review
 - [ADDING-A-FEATURE.md](docs/ADDING-A-FEATURE.md): cara menambah fitur, halaman, bahasa
+- [MANUAL-CODING.md](docs/MANUAL-CODING.md): **coding manual cepat** — peta folder, pola nama file, snippet `fe-`, shortcut VS Code
 - [COMPONENTS.md](docs/COMPONENTS.md): **tampilan** — perangkat (mobile/tablet/desktop), tema terang/gelap, token warna, daftar & cara menambah komponen
 - Backend: [SECURITY-FEATURES.md](../backend/docs/SECURITY-FEATURES.md) (MFA, audit trail, analitik, peringatan, antivirus, CAPTCHA), [SECURITY-COMPLIANCE.md](../backend/docs/SECURITY-COMPLIANCE.md) (ISO 27001, OWASP, CWE, CVE — mencakup frontend), [IP-WHITELIST.md](../backend/docs/IP-WHITELIST.md), [API-VERSIONING.md](../backend/docs/API-VERSIONING.md)
 
