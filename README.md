@@ -13,7 +13,7 @@ Base code frontend standar **secure coding PT Waskita Karya**. Pasangan dari rep
 | HTTP | axios (satu klien, refresh sesi otomatis) melalui **BFF proxy** `/api/*` |
 | Keamanan | CSP ketat dengan nonce per request, cookie HttpOnly, tanpa token di JavaScript |
 | Test | Vitest + Testing Library |
-| Halaman bawaan | Situs publik (menu dari database), login, lupa/reset password, dasbor, berkas, profil & sesi, pengguna, peran & hak akses, menu |
+| Halaman bawaan | Situs publik (menu dari database), login (+ MFA), lupa/reset password, dasbor, berkas, profil, sesi & MFA, pengguna, peran & hak akses, menu, IP whitelist, **audit trail**, **analitik API**, **peringatan keamanan** |
 
 ## Mulai cepat
 
@@ -25,7 +25,7 @@ npm install
 npm run dev                     # http://localhost:3000
 ```
 
-Login dengan akun admin dari `npm run seed` di backend.
+Login dengan akun superadmin dari `npm run seed` di backend.
 
 ## Script
 
@@ -83,8 +83,8 @@ src/
 │   ├── users/               #   types.ts api.ts slice.ts saga.ts UsersTable.tsx ... index.ts
 │   ├── auth/                #   login, profil, sesi, lupa/reset password, PermissionGate
 │   ├── navigation/          #   sidebar & menu publik dinamis
-│   ├── roles/  menus/       #   halaman admin: peran & hak akses, menu
-│   ├── ipWhitelist/         #   halaman admin: IP whitelist API
+│   ├── roles/  menus/       #   administrasi: peran & hak akses (superadmin), menu
+│   ├── ipWhitelist/         #   superadmin: IP whitelist API
 │   ├── files/  toast/       #   berkas, notifikasi
 │   └── registry.ts          #   daftar reducer & saga (diisi otomatis oleh generator)
 ├── lib/                     # api.ts (http client) · bff.ts · csp.ts · safe-url.ts · theme.ts · zod.ts · utils.ts
@@ -190,7 +190,8 @@ src/app/[locale]/(dashboard)/work-orders/page.tsx
 ```
 
 …dan otomatis mendaftarkan reducer & saga, konstanta `PERMISSIONS.workOrders.*`, route terlindungi,
-serta teks di `src/i18n/messages/{id,en}.json`. Lalu login sebagai admin dan tambahkan menunya di
+serta teks di `src/i18n/messages/{id,en}.json`. Lalu login sebagai superadmin: beri hak akses
+`work-orders.*` ke peran yang membutuhkan (halaman **Peran & Hak Akses**) dan tambahkan menunya di
 halaman **Menu** (tautan `/work-orders`, hak akses wajib `work-orders.read`).
 
 ### B. Endpoint baru di fitur yang sudah ada
@@ -265,6 +266,7 @@ Checklist singkat:
 - [ ] Hasil aksi ditampilkan lewat `showSuccess` / `showError` di saga; error validasi form tetap di dalam form.
 - [ ] Tombol/halaman dibatasi dengan `PermissionGate` atau `useHasPermission` (cek permission, bukan nama peran).
 - [ ] Semua teks ada di `id.json` dan `en.json`.
+- [ ] Endpoint publik yang dilindungi CAPTCHA (`@RequireCaptcha()` di backend) dipanggil lewat `withCaptcha`, dan formnya memanggil `prefetchCaptcha()` saat dibuka ([contoh](../backend/docs/SECURITY-FEATURES.md#6-captcha-proof-of-work)).
 
 ### Endpoint dengan versi API baru
 
@@ -284,7 +286,7 @@ backend versi baru berjalan.
 - [SECURE-CODING.md](docs/SECURE-CODING.md): **standar secure coding frontend** dan checklist review
 - [ADDING-A-FEATURE.md](docs/ADDING-A-FEATURE.md): cara menambah fitur, halaman, bahasa
 - [COMPONENTS.md](docs/COMPONENTS.md): **tampilan** — perangkat (mobile/tablet/desktop), tema terang/gelap, token warna, daftar & cara menambah komponen
-- Backend: [SECURITY-COMPLIANCE.md](../backend/docs/SECURITY-COMPLIANCE.md) (ISO 27001, OWASP, CWE, CVE — mencakup frontend), [IP-WHITELIST.md](../backend/docs/IP-WHITELIST.md), [API-VERSIONING.md](../backend/docs/API-VERSIONING.md)
+- Backend: [SECURITY-FEATURES.md](../backend/docs/SECURITY-FEATURES.md) (MFA, audit trail, analitik, peringatan, antivirus, CAPTCHA), [SECURITY-COMPLIANCE.md](../backend/docs/SECURITY-COMPLIANCE.md) (ISO 27001, OWASP, CWE, CVE — mencakup frontend), [IP-WHITELIST.md](../backend/docs/IP-WHITELIST.md), [API-VERSIONING.md](../backend/docs/API-VERSIONING.md)
 
 ## Deploy
 
@@ -302,4 +304,6 @@ docker run -p 3000:3000 -e BACKEND_INTERNAL_URL=http://backend:4000 secure-front
   Jika IP klien tidak bisa ditentukan, BFF menolak request (403 `IP_NOT_ALLOWED`).
 - IP server frontend wajib ada di `IP_WHITELIST_MASTER` backend, karena menu publik dimuat dari server
   Next.js (server-side rendering). Selain itu, backend harus mempercayai alamat ini di `APP_TRUST_PROXY`.
+- Aplikasi wajib diakses lewat **HTTPS** (atau `localhost` saat development): CAPTCHA login memakai WebCrypto
+  yang hanya tersedia di *secure context*.
 - Telemetri Next.js dimatikan di image (`NEXT_TELEMETRY_DISABLED=1`). Untuk lokal: `npx next telemetry disable`.

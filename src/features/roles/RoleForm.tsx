@@ -63,8 +63,10 @@ export function RoleForm({ role, onCancel }: RoleFormProps) {
             ? saveRequested({ id: null, payload: { ...values, description } })
             : saveRequested({
                 id: role.id,
+                // The superadmin role: permissions and MFA are locked (the backend refuses
+                // changes anyway), so only the name and description are sent.
                 payload: permissionsLocked
-                  ? { name: values.name, description, mfaRequired: values.mfaRequired }
+                  ? { name: values.name, description }
                   : {
                       name: values.name,
                       description,
@@ -106,13 +108,25 @@ export function RoleForm({ role, onCancel }: RoleFormProps) {
           />
         </div>
         <div className="tablet:col-span-2">
-          <CheckboxField
-            id="role-mfa-required"
-            tile
-            label={t('mfaRequired')}
-            hint={t('mfaRequiredHint')}
-            {...register('mfaRequired')}
-          />
+          {permissionsLocked ? (
+            <CheckboxField
+              id="role-mfa-required"
+              tile
+              label={t('mfaRequired')}
+              hint={t('mfaLocked')}
+              checked
+              readOnly
+              disabled
+            />
+          ) : (
+            <CheckboxField
+              id="role-mfa-required"
+              tile
+              label={t('mfaRequired')}
+              hint={t('mfaRequiredHint')}
+              {...register('mfaRequired')}
+            />
+          )}
         </div>
       </div>
       <div className="space-y-2">

@@ -332,7 +332,9 @@
       "description": "Maaf, halaman ini tidak dapat ditampilkan. Silakan coba lagi.",
       "retry": "Coba lagi"
     },
-    "IP_NOT_ALLOWED": "Alamat IP Anda tidak diizinkan memakai layanan ini. Hubungi administrator dan sertakan Request ID."
+    "IP_NOT_ALLOWED": "Alamat IP Anda tidak diizinkan memakai layanan ini. Hubungi administrator dan sertakan Request ID.",
+    "CAPTCHA_UNSUPPORTED": "Browser ini tidak dapat menjalankan verifikasi keamanan. Buka aplikasi melalui HTTPS atau perbarui browser Anda.",
+    "CAPTCHA_FAILED": "Verifikasi keamanan gagal. Muat ulang halaman lalu coba lagi."
   },
   "roles": {
     "title": "Peran & hak akses",
@@ -365,12 +367,14 @@
       "name": "Nama",
       "description": "Deskripsi",
       "permissions": "Hak akses",
-      "allPermissions": "Peran Administrator selalu memiliki semua hak akses, termasuk hak akses modul baru. Hak aksesnya tidak dapat diubah.",
+      "allPermissions": "Peran Super Administrator selalu memiliki semua hak akses, termasuk hak akses modul baru. Hak aksesnya tidak dapat diubah.",
       "selectAll": "Pilih semua",
       "notGrantable": "Anda sendiri tidak memiliki hak akses ini",
+      "superadminOnly": "khusus Super Administrator (konfigurasi sistem)",
       "subtitle": "Pilih hak akses yang dimiliki peran ini.",
       "mfaRequired": "Wajib verifikasi dua langkah (MFA)",
-      "mfaRequiredHint": "Anggota peran ini tidak mendapat izin apa pun sampai mengaktifkan MFA di profilnya."
+      "mfaRequiredHint": "Anggota peran ini tidak mendapat izin apa pun sampai mengaktifkan MFA di profilnya.",
+      "mfaLocked": "Selalu wajib untuk peran Super Administrator dan tidak dapat dinonaktifkan."
     },
     "searchPlaceholder": "Cari peran…",
     "deleteTitle": "Hapus peran {name}?",
@@ -910,5 +914,18 @@
       "acknowledged": "Peringatan ditandai sedang ditindaklanjuti.",
       "resolved": "Peringatan diselesaikan."
     }
+  },
+  "serviceStatus": {
+    "title": "Layanan sedang tidak tersedia",
+    "description": "Kami tidak dapat terhubung ke server. Biasanya ini hanya sementara (pemeliharaan atau gangguan jaringan). Isian yang belum tersimpan tetap ada di halaman ini.",
+    "offlineTitle": "Anda sedang offline",
+    "offlineDescription": "Perangkat Anda tidak terhubung ke internet. Periksa Wi-Fi atau kabel jaringan — kami akan menyambung ulang secara otomatis.",
+    "retryIn": "{seconds, plural, =0 {Mencoba lagi…} other {Mencoba lagi otomatis dalam # detik}}",
+    "checking": "Memeriksa koneksi…",
+    "retryNow": "Coba sekarang",
+    "dismiss": "Tutup",
+    "banner": "Server tidak terhubung",
+    "bannerOffline": "Anda sedang offline",
+    "restored": "Koneksi ke server sudah pulih."
   }
 }

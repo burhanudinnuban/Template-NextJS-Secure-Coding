@@ -1,6 +1,6 @@
 import { createHash, randomBytes } from 'node:crypto';
 import { AxiosError, AxiosHeaders, type AxiosResponse } from 'axios';
-import { http } from './api';
+import { ClientError, http, toApiError } from './api';
 import {
   type CaptchaChallenge,
   captchaHeaders,
@@ -60,6 +60,7 @@ describe('proof-of-work CAPTCHA', () => {
 
   afterEach(() => {
     vi.restoreAllMocks();
+    vi.unstubAllGlobals();
   });
 
   it('finds the secret number, also across batches and at the upper bound', async () => {
@@ -71,7 +72,23 @@ describe('proof-of-work CAPTCHA', () => {
 
   it('rejects a challenge without a solution in range', async () => {
     const { challenge, salt } = makeChallenge(9_999);
-    await expect(solveChallenge(challenge ?? '', salt ?? '', 100)).rejects.toThrow(/no solution/);
+    const failure = solveChallenge(challenge ?? '', salt ?? '', 100);
+
+    await expect(failure).rejects.toBeInstanceOf(ClientError);
+    await expect(failure).rejects.toMatchObject({ code: 'CAPTCHA_FAILED' });
+  });
+
+  it('reports a translatable error where WebCrypto is unavailable (plain http)', async () => {
+    vi.stubGlobal('crypto', {});
+    const error: unknown = await solveChallenge('ab', 'cd', 10).catch((caught: unknown) => caught);
+
+    expect(toApiError(error)).toEqual({
+      code: 'CAPTCHA_UNSUPPORTED',
+      message: '',
+      status: null,
+      requestId: null,
+      fieldErrors: [],
+    });
   });
 
   it('builds the X-Captcha token from the solved challenge', async () => {

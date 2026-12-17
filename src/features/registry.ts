@@ -25,6 +25,8 @@ import { analyticsReducer } from './analytics/slice';
 import { analyticsSaga } from './analytics/saga';
 import { securityAlertsReducer } from './securityAlerts/slice';
 import { securityAlertsSaga } from './securityAlerts/saga';
+import { serviceStatusReducer } from './serviceStatus/slice';
+import { serviceStatusSaga } from './serviceStatus/saga';
 // <generator:imports>
 
 export const featureReducers = {
@@ -39,6 +41,7 @@ export const featureReducers = {
   auditLogs: auditLogsReducer,
   analytics: analyticsReducer,
   securityAlerts: securityAlertsReducer,
+  serviceStatus: serviceStatusReducer,
   // <generator:reducers>
 };
 
@@ -53,5 +56,6 @@ export const featureSagas = [
   auditLogsSaga,
   analyticsSaga,
   securityAlertsSaga,
+  serviceStatusSaga,
   // <generator:sagas>
 ];

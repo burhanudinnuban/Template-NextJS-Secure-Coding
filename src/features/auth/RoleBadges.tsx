@@ -1,7 +1,9 @@
 import { Badge } from '@/components/atoms';
 import type { RoleSummary } from './types';
 
-/** Roles as badges; the system role `admin` is highlighted. */
+const TONES: Record<string, 'warning' | 'info'> = { superadmin: 'warning', admin: 'info' };
+
+/** Roles as badges; the system roles `superadmin` and `admin` are highlighted (display only). */
 export function RoleBadges({
   roles,
   emptyLabel = '—',
@@ -15,7 +17,7 @@ export function RoleBadges({
   return (
     <span className="flex flex-wrap gap-1">
       {roles.map((role) => (
-        <Badge key={role.id} tone={role.code === 'admin' ? 'info' : 'neutral'}>
+        <Badge key={role.id} tone={TONES[role.code] ?? 'neutral'}>
           {role.name}
         </Badge>
       ))}

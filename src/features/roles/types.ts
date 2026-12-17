@@ -5,7 +5,10 @@ export interface Role {
   name: string;
   description: string | null;
   isSystem: boolean;
-  /** `admin`: always holds every permission (its permissions cannot be edited). */
+  /**
+   * `superadmin`: always holds every permission (its permissions cannot be edited and MFA
+   * cannot be switched off for it).
+   */
   grantsAllPermissions: boolean;
   /** Members must use two-factor authentication (no permission until they enrol). */
   mfaRequired: boolean;
@@ -19,7 +22,12 @@ export interface Role {
 export interface PermissionGroup {
   group: string;
   label: string;
-  permissions: { code: string; label: string }[];
+  permissions: {
+    code: string;
+    label: string;
+    /** System configuration (roles, IP allow-list, integrations): never grantable to a role. */
+    superadminOnly: boolean;
+  }[];
 }
 
 export interface CreateRolePayload {

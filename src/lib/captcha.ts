@@ -1,4 +1,4 @@
-import { type ApiSuccessBody, http, toApiError, unwrap } from './api';
+import { type ApiSuccessBody, ClientError, http, toApiError, unwrap } from './api';
 
 /**
  * Self-hosted proof-of-work CAPTCHA (no third-party script, no tracking, no puzzle).
@@ -49,18 +49,23 @@ function sameBytes(digest: ArrayBuffer, target: Uint8Array): boolean {
   return bytes.length === target.length && bytes.every((byte, i) => byte === target[i]);
 }
 
-/** Finds the secret number. Throws when it is not in range (malformed challenge). */
+/** Finds the secret number. Throws a `ClientError` when it cannot (no WebCrypto, bad challenge). */
 export async function solveChallenge(
   challenge: string,
   salt: string,
   maxNumber: number,
 ): Promise<number> {
+  // WebCrypto only exists in secure contexts (HTTPS or localhost).
+  const subtle = (globalThis.crypto as Partial<Crypto> | undefined)?.subtle;
+  if (!subtle) {
+    throw new ClientError('CAPTCHA_UNSUPPORTED');
+  }
   const target = hexToBytes(challenge);
   for (let start = 0; start <= maxNumber; start += BATCH_SIZE) {
     const count = Math.min(BATCH_SIZE, maxNumber + 1 - start);
     const digests = await Promise.all(
       Array.from({ length: count }, (_, i) =>
-        crypto.subtle.digest('SHA-256', encoder.encode(`${salt}${start + i}`)),
+        subtle.digest('SHA-256', encoder.encode(`${salt}${start + i}`)),
       ),
     );
     const index = digests.findIndex((digest) => sameBytes(digest, target));
@@ -68,7 +73,7 @@ export async function solveChallenge(
       return start + index;
     }
   }
-  throw new Error('CAPTCHA challenge has no solution');
+  throw new ClientError('CAPTCHA_FAILED');
 }
 
 async function fetchAndSolve(): Promise<Solved> {
@@ -78,7 +83,7 @@ async function fetchAndSolve(): Promise<Solved> {
     return { token: null, expiresAt: Number.POSITIVE_INFINITY };
   }
   if (!challenge || !salt || maxNumber === undefined || !expiresAt || !signature) {
-    throw new Error('Malformed CAPTCHA challenge');
+    throw new ClientError('CAPTCHA_FAILED');
   }
   const number = await solveChallenge(challenge, salt, maxNumber);
   return { token: `v1.${salt}.${expiresAt}.${number}.${signature}`, expiresAt };

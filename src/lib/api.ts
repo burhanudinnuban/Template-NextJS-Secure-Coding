@@ -80,8 +80,22 @@ function toFieldErrors(details: unknown): FieldError[] {
   );
 }
 
+/**
+ * A failure detected in the browser itself, without an HTTP response (e.g. the CAPTCHA cannot
+ * be computed). `code` is translated from the `errors` namespace by `useErrorMessage()`.
+ */
+export class ClientError extends Error {
+  constructor(readonly code: string) {
+    super(code);
+    this.name = 'ClientError';
+  }
+}
+
 /** Converts anything thrown by the HTTP client into a predictable, serializable `ApiError`. */
 export function toApiError(error: unknown): ApiError {
+  if (error instanceof ClientError) {
+    return { code: error.code, message: '', status: null, requestId: null, fieldErrors: [] };
+  }
   if (axios.isAxiosError(error)) {
     const body: unknown = error.response?.data;
     if (error.response && isApiErrorBody(body)) {
@@ -206,6 +220,48 @@ http.interceptors.response.use(undefined, async (error: unknown) => {
     throw error;
   }
   return http.request(config);
+});
+
+// ---------- Service availability ----------
+/**
+ * Errors that MAY mean the API is down: the BFF could not reach the backend (502/504), a
+ * proxy answered 502–504 without our envelope, the backend is overloaded (503), or the
+ * browser got no response at all. Feature-specific 503s (e.g. FILE_SCAN_UNAVAILABLE,
+ * INTEGRATION_UNAVAILABLE) are NOT included: the rest of the API still works.
+ * It is only a suspicion — `features/serviceStatus` confirms it with `GET /api/status`.
+ */
+const UNAVAILABLE_CODES = new Set([
+  'BAD_GATEWAY',
+  'GATEWAY_TIMEOUT',
+  'SERVICE_UNAVAILABLE',
+  'NETWORK_ERROR',
+  'TIMEOUT',
+]);
+const UNAVAILABLE_STATUSES = new Set([502, 503, 504]);
+
+export function isServiceUnavailable(error: ApiError): boolean {
+  return (
+    UNAVAILABLE_CODES.has(error.code) ||
+    (error.code === 'HTTP_ERROR' && error.status !== null && UNAVAILABLE_STATUSES.has(error.status))
+  );
+}
+
+const serviceUnavailableListeners = new Set<Listener>();
+
+/** Subscribe to "a request failed in a way that suggests the API is down". */
+export function onServiceUnavailable(listener: Listener): () => void {
+  serviceUnavailableListeners.add(listener);
+  return () => serviceUnavailableListeners.delete(listener);
+}
+
+http.interceptors.response.use(undefined, (error: unknown) => {
+  // A request cancelled on purpose (navigation, saga cancelled) says nothing about the API.
+  if (axios.isAxiosError(error) && !axios.isCancel(error)) {
+    if (isServiceUnavailable(toApiError(error))) {
+      serviceUnavailableListeners.forEach((listener) => listener());
+    }
+  }
+  throw error;
 });
 
 // ---------- API versions ----------

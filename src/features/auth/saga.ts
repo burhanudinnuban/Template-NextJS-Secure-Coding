@@ -1,6 +1,6 @@
 import type { SagaIterator } from 'redux-saga';
 import { call, put, takeEvery, takeLatest, takeLeading } from 'redux-saga/effects';
-import { toApiError } from '@/lib/api';
+import { isServiceUnavailable, toApiError } from '@/lib/api';
 import { withCaptcha } from '@/lib/captcha';
 import { showError, showSuccess } from '../toast/slice';
 import { authApi } from './api';
@@ -89,7 +89,12 @@ export function* handleLoadCurrentUser(): SagaIterator {
   try {
     const user: CurrentUser = yield call(authApi.me);
     yield put(currentUserLoaded(user));
-  } catch {
+  } catch (error) {
+    // The API is unreachable: that says nothing about the session. Stay "loading" instead of
+    // sending the user to the login page; features/serviceStatus asks again once it is back.
+    if (isServiceUnavailable(toApiError(error))) {
+      return;
+    }
     yield put(currentUserFailed());
   }
 }

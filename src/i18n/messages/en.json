@@ -332,7 +332,9 @@
       "description": "Sorry, this page cannot be displayed. Please try again.",
       "retry": "Try again"
     },
-    "IP_NOT_ALLOWED": "Your IP address is not allowed to use this service. Contact the administrator and include the Request ID."
+    "IP_NOT_ALLOWED": "Your IP address is not allowed to use this service. Contact the administrator and include the Request ID.",
+    "CAPTCHA_UNSUPPORTED": "This browser cannot run the security check. Open the app over HTTPS or update your browser.",
+    "CAPTCHA_FAILED": "The security check failed. Reload the page and try again."
   },
   "roles": {
     "title": "Roles & permissions",
@@ -365,12 +367,14 @@
       "name": "Name",
       "description": "Description",
       "permissions": "Permissions",
-      "allPermissions": "The Administrator role always holds every permission, including those of new modules. Its permissions cannot be edited.",
+      "allPermissions": "The Super Administrator role always holds every permission, including those of new modules. Its permissions cannot be edited.",
       "selectAll": "Select all",
       "notGrantable": "you do not hold this permission yourself",
+      "superadminOnly": "Super Administrator only (system configuration)",
       "subtitle": "Choose the permissions this role has.",
       "mfaRequired": "Require two-step verification (MFA)",
-      "mfaRequiredHint": "Members of this role get no permission until they turn on MFA in their profile."
+      "mfaRequiredHint": "Members of this role get no permission until they turn on MFA in their profile.",
+      "mfaLocked": "Always required for the Super Administrator role and cannot be turned off."
     },
     "searchPlaceholder": "Search roles…",
     "deleteTitle": "Delete role {name}?",
@@ -910,5 +914,18 @@
       "acknowledged": "The alert is marked as acknowledged.",
       "resolved": "The alert is resolved."
     }
+  },
+  "serviceStatus": {
+    "title": "Service temporarily unavailable",
+    "description": "We can't reach the server right now. This is usually temporary (maintenance or a network issue). Anything you haven't saved stays on this page.",
+    "offlineTitle": "You're offline",
+    "offlineDescription": "Your device isn't connected to the internet. Check your Wi-Fi or network cable — we'll reconnect automatically.",
+    "retryIn": "{seconds, plural, =0 {Retrying…} one {Retrying automatically in # second} other {Retrying automatically in # seconds}}",
+    "checking": "Checking the connection…",
+    "retryNow": "Try now",
+    "dismiss": "Close",
+    "banner": "Server unreachable",
+    "bannerOffline": "You're offline",
+    "restored": "The connection to the server is back."
   }
 }

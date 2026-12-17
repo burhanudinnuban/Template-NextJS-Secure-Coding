@@ -9,7 +9,10 @@ export interface PermissionPickerProps {
   groups: PermissionGroup[];
   value: string[];
   onChange: (value: string[]) => void;
-  /** Permissions the current user may grant (their own). Others are shown disabled. */
+  /**
+   * Permissions the current user may grant (their own). Others — and superadmin-only
+   * permissions, which no role can be given — are shown disabled.
+   */
   grantable: ReadonlySet<string>;
   disabled?: boolean;
 }
@@ -24,6 +27,8 @@ export function PermissionPicker({
 }: PermissionPickerProps) {
   const t = useTranslations('roles.form');
   const selected = new Set(value);
+  const canGrant = (permission: PermissionGroup['permissions'][number]) =>
+    !permission.superadminOnly && grantable.has(permission.code);
 
   const toggle = (codes: string[], checked: boolean) => {
     const next = new Set(selected);
@@ -34,7 +39,7 @@ export function PermissionPicker({
   return (
     <div className="grid gap-3 tablet:grid-cols-2">
       {groups.map((group) => {
-        const editable = group.permissions.map((p) => p.code).filter((code) => grantable.has(code));
+        const editable = group.permissions.filter(canGrant).map((p) => p.code);
         const selectedCount = group.permissions.filter((p) => selected.has(p.code)).length;
         const allSelected = editable.length > 0 && editable.every((code) => selected.has(code));
         return (
@@ -58,7 +63,7 @@ export function PermissionPicker({
             </div>
             <div className="space-y-3 p-3">
               {group.permissions.map((permission) => {
-                const canGrant = grantable.has(permission.code);
+                const grantableHere = canGrant(permission);
                 return (
                   <CheckboxField
                     key={permission.code}
@@ -67,11 +72,13 @@ export function PermissionPicker({
                     hint={
                       <>
                         <code>{permission.code}</code>
-                        {!canGrant && ` · ${t('notGrantable')}`}
+                        {permission.superadminOnly
+                          ? ` · ${t('superadminOnly')}`
+                          : !grantableHere && ` · ${t('notGrantable')}`}
                       </>
                     }
                     checked={selected.has(permission.code)}
-                    disabled={disabled || !canGrant}
+                    disabled={disabled || !grantableHere}
                     onChange={(event) => toggle([permission.code], event.target.checked)}
                   />
                 );

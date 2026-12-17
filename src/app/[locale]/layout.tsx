@@ -6,6 +6,7 @@ import { hasLocale, NextIntlClientProvider } from 'next-intl';
 import { getTranslations } from 'next-intl/server';
 import type { ReactNode } from 'react';
 import { env } from '@/config/env';
+import { ServiceStatusNotice } from '@/features/serviceStatus';
 import { AppToaster } from '@/features/toast';
 import { routing } from '@/i18n/routing';
 import { parseThemePreference, THEME_COOKIE, themeClassName } from '@/lib/theme';
@@ -56,6 +57,7 @@ export default async function LocaleLayout({ children, params }: LocaleLayoutPro
           <StoreProvider>
             {children}
             <AppToaster />
+            <ServiceStatusNotice />
           </StoreProvider>
         </NextIntlClientProvider>
       </body>
