@@ -2,7 +2,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { NextIntlClientProvider } from 'next-intl';
 import en from '@/i18n/messages/en.json';
 import { PermissionPicker } from './PermissionPicker';
-import type { PermissionGroup } from './types';
+import type { PermissionGroup } from './roles.types';
 
 const groups: PermissionGroup[] = [
   {

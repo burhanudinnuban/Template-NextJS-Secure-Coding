@@ -9,7 +9,7 @@ import { env } from '@/config/env';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { formatBytes } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectUploadState, uploadCancelled, uploadRequested } from './slice';
+import { selectUploadState, uploadCancelled, uploadRequested } from './files.slice';
 
 const TYPE_LABELS: Record<string, string> = {
   'image/png': 'PNG',
@@ -18,7 +18,7 @@ const TYPE_LABELS: Record<string, string> = {
   'application/pdf': 'PDF',
 };
 
-/** Drop zone + progress. Success is announced with a toast (see saga.ts). */
+/** Drop zone + progress. Success is announced with a toast (see files.saga.ts). */
 export function FileUploader() {
   const t = useTranslations('files');
   const locale = useLocale();

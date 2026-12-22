@@ -9,8 +9,12 @@ import { Alert, FormField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { prefetchCaptcha } from '@/lib/captcha';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createForgotPasswordSchema, type ForgotPasswordFormValues } from './schemas';
-import { forgotPasswordRequested, passwordRecoveryReset, selectForgotPasswordState } from './slice';
+import { createForgotPasswordSchema, type ForgotPasswordFormValues } from './auth.schemas';
+import {
+  forgotPasswordRequested,
+  passwordRecoveryReset,
+  selectForgotPasswordState,
+} from './auth.slice';
 
 /**
  * The confirmation is the same whether or not the address has an account, so this page

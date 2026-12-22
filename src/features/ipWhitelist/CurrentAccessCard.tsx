@@ -5,8 +5,8 @@ import { useEffect } from 'react';
 import { Badge, Card, CardHeader, Icon, Skeleton, Text } from '@/components/atoms';
 import { Alert } from '@/components/molecules';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { currentRequested, selectCurrentIpAccess } from './slice';
-import type { IpAccessSource } from './types';
+import { currentRequested, selectCurrentIpAccess } from './ipWhitelist.slice';
+import type { IpAccessSource } from './ipWhitelist.types';
 
 const SOURCE_TONE: Record<IpAccessSource, 'info' | 'success' | 'warning'> = {
   master: 'info',

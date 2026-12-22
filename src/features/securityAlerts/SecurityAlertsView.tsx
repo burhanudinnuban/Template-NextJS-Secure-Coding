@@ -17,7 +17,7 @@ import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { cn } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasPermission } from '../auth/permissions';
+import { useHasPermission } from '../auth/auth.permissions';
 import {
   listRequested,
   pageChanged,
@@ -27,7 +27,7 @@ import {
   summaryRequested,
   updateRequested,
   updateReset,
-} from './slice';
+} from './securityAlerts.slice';
 import {
   ALERT_SEVERITIES,
   ALERT_STATUSES,
@@ -35,7 +35,7 @@ import {
   type AlertStatus,
   type AlertStatusFilter,
   type SecurityAlert,
-} from './types';
+} from './securityAlerts.types';
 
 const NOTE_MAX_LENGTH = 500;
 

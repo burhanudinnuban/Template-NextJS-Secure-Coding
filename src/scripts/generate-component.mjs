@@ -8,7 +8,8 @@
  *   npm run generate:component -- organisms ActivityFeed
  *   npm run generate:component -- templates SettingsTemplate
  *
- * Creates src/components/<level>/<Name>.tsx + <Name>.test.tsx and exports it from
+ * Creates src/components/<level>/<Name>/<Name>.tsx + <Name>.test.tsx (one folder per
+ * component; helpers such as variants go in the same folder) and exports it from
  * src/components/<level>/index.ts, so it can be imported as `@/components/<level>`.
  *
  * Which level?
@@ -21,7 +22,7 @@
  * that need Redux, the API or business rules belong in src/features/<name>/.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, readFileSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..', '..');
@@ -37,12 +38,12 @@ if (!LEVELS.includes(level) || !name || !/^[A-Z][A-Za-z0-9]{1,48}$/.test(name)) 
   process.exit(1);
 }
 
-const dir = join(COMPONENTS, level);
-const componentFile = join(dir, `${name}.tsx`);
-const testFile = join(dir, `${name}.test.tsx`);
-const indexFile = join(dir, 'index.ts');
-if (existsSync(componentFile)) {
-  console.error(`${relative(ROOT, componentFile)} already exists.`);
+const componentDir = join(COMPONENTS, level, name);
+const componentFile = join(componentDir, `${name}.tsx`);
+const testFile = join(componentDir, `${name}.test.tsx`);
+const indexFile = join(COMPONENTS, level, 'index.ts');
+if (existsSync(componentDir)) {
+  console.error(`${relative(ROOT, componentDir)} already exists.`);
   process.exit(1);
 }
 
@@ -221,12 +222,13 @@ describe('${name}', () => {
 });
 `;
 
+mkdirSync(componentDir);
 writeFileSync(componentFile, TEMPLATES[level]);
 writeFileSync(testFile, TEST);
 
 // ---------- Export from the level's index.ts (kept alphabetical) ----------
 const index = readFileSync(indexFile, 'utf8');
-const exportLine = `export * from './${name}';`;
+const exportLine = `export * from './${name}/${name}';`;
 const lines = index.split('\n');
 const exportLines = lines.filter((line) => line.startsWith('export * from '));
 const next = exportLines.find((line) => line.localeCompare(exportLine) > 0);

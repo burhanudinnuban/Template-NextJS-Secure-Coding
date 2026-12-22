@@ -9,9 +9,9 @@ import { Alert, CheckboxField, FormActions, FormField, SelectField } from '@/com
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { pickLabel } from '../navigation/menu-items';
-import { createMenuSchema, type MenuFormValues } from './schemas';
-import { saveRequested, selectMenuSaveState, selectMenusState } from './slice';
-import type { CreateMenuPayload, Menu, MenuArea, UpdateMenuPayload } from './types';
+import { createMenuSchema, type MenuFormValues } from './menus.schemas';
+import { saveRequested, selectMenuSaveState, selectMenusState } from './menus.slice';
+import type { CreateMenuPayload, Menu, MenuArea, UpdateMenuPayload } from './menus.types';
 
 export interface MenuFormProps {
   /** `null` = create a new menu in `area`. */

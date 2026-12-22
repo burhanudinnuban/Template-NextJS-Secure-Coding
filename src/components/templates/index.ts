@@ -3,6 +3,6 @@
  * Pages (src/app/**) fill templates with feature components. Each template documents how
  * it arranges itself on mobile, tablet and desktop.
  */
-export * from './AuthTemplate';
-export * from './DashboardTemplate';
-export * from './PublicTemplate';
+export * from './AuthTemplate/AuthTemplate';
+export * from './DashboardTemplate/DashboardTemplate';
+export * from './PublicTemplate/PublicTemplate';

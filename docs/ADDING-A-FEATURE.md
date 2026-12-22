@@ -19,8 +19,9 @@ Yang dibuat:
 
 ```text
 src/features/workOrders/
-├── types.ts  api.ts  slice.ts (+ selectors)  saga.ts  index.ts
-└── WorkOrdersTable.tsx      # tabel responsif (kartu di HP) + pencarian (debounce) + paginasi
+├── workOrders.types.ts  workOrders.api.ts  workOrders.slice.ts (+ selectors)  workOrders.saga.ts
+├── WorkOrdersTable.tsx      # tabel responsif (kartu di HP) + pencarian (debounce) + paginasi
+└── index.ts                 # yang boleh di-import dari luar fitur
 src/app/[locale]/(dashboard)/work-orders/page.tsx
 ```
 
@@ -34,7 +35,7 @@ Menu **tidak** ditulis di kode: menu dashboard dan menu publik disimpan di datab
 administrator dari halaman **Menu**.
 
 Langkah selanjutnya:
-1. Sesuaikan `types.ts` dengan Response DTO backend.
+1. Sesuaikan `workOrders.types.ts` dengan Response DTO backend.
 2. Lengkapi/terjemahkan teks di `src/i18n/messages/*.json`.
 3. Untuk create/update/delete, contek pola `features/users` atau `features/roles`
    (action `xxxRequested` → saga → `xxxSucceeded/Failed` + toast, form di `Modal`,
@@ -68,15 +69,15 @@ kapan saja. Semua ini hanya UX — backend tetap menolak (403) setiap aksi tanpa
 ## 2. Menambah action + saga (contoh: hapus data)
 
 ```ts
-// slice.ts
+// workOrders.slice.ts
 deleteRequested(state, action: PayloadAction<string>) { state.pendingIds.push(action.payload); },
 deleteSucceeded(state, action: PayloadAction<string>) { /* hapus dari pendingIds */ },
 deleteFailed(state, action: PayloadAction<string>) { /* hapus dari pendingIds */ },
 
-// api.ts
+// workOrders.api.ts
 remove: async (id: string) => { await http.delete(`/work-orders/${encodeURIComponent(id)}`); },
 
-// saga.ts
+// workOrders.saga.ts
 function* handleDelete(action: ReturnType<typeof deleteRequested>): SagaIterator {
   try {
     yield call(workOrdersApi.remove, action.payload);
@@ -102,8 +103,8 @@ npm run generate:component -- molecules InfoRow
 
 1. Tentukan levelnya: atom (elemen tunggal), molecule (gabungan atom), organism (bagian UI besar),
    atau template (tata letak halaman).
-2. Generator membuat `src/components/<level>/<Nama>.tsx` + test, dan menambah export di
-   `src/components/<level>/index.ts`.
+2. Generator membuat folder `src/components/<level>/<Nama>/` (`<Nama>.tsx` + test), dan menambah
+   export di `src/components/<level>/index.ts`.
 3. Komponen hanya menerima data lewat props, tanpa Redux dan tanpa API (dicek ESLint).
 4. Pakai token tema (`bg-surface`, `text-fg`, `border-line`, …) dan prefix perangkat (`tablet:`,
    `desktop:`); jangan pakai `style={{...}}` (diblokir CSP).

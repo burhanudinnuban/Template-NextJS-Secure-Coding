@@ -1,6 +1,6 @@
 import type { ReactElement } from 'react';
 import { renderToString } from 'react-dom/server';
-import { Tabs } from '../molecules/Tabs';
+import { Tabs } from '@/components/molecules';
 import {
   Avatar,
   Badge,

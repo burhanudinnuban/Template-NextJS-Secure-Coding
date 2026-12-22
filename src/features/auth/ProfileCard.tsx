@@ -4,7 +4,7 @@ import { useFormatter, useTranslations } from 'next-intl';
 import { Avatar, Card } from '@/components/atoms';
 import { useAppSelector } from '@/store/hooks';
 import { RoleBadges } from './RoleBadges';
-import { selectCurrentUser } from './slice';
+import { selectCurrentUser } from './auth.slice';
 
 /** Summary of the signed-in user (profile page). */
 export function ProfileCard() {

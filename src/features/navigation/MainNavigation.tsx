@@ -6,7 +6,7 @@ import { Sidebar, type NavigationItem } from '@/components/organisms';
 import { ROUTES } from '@/config/routes';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { toNavigationItems } from './menu-items';
-import { navigationRequested, selectNavigation } from './slice';
+import { navigationRequested, selectNavigation } from './navigation.slice';
 
 /**
  * Sidebar with the menu configured by administrators (Menus page), filtered by the backend

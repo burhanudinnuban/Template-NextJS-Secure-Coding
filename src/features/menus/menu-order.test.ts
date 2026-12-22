@@ -1,5 +1,5 @@
 import { orderMenus } from './menu-order';
-import type { Menu } from './types';
+import type { Menu } from './menus.types';
 
 const menu = (code: string, overrides: Partial<Menu> = {}): Menu => ({
   id: code,

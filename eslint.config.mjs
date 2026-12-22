@@ -121,12 +121,12 @@ export default defineConfig([
   {
     // redux-saga types every `yield` result as `any`; sagas annotate the result explicitly
     // (`const user: User = yield call(api.me)`), which is as strict as the library allows.
-    files: ['src/features/**/saga.ts', 'src/features/**/saga.test.ts'],
+    files: ['src/features/**/*.saga.ts', 'src/features/**/*.saga.test.ts'],
     rules: { '@typescript-eslint/no-unsafe-assignment': 'off' },
   },
   {
     // Redux Toolkit: action-only reducers (`logoutRequested() {}`) are handled by sagas.
-    files: ['src/features/**/slice.ts'],
+    files: ['src/features/**/*.slice.ts'],
     rules: { '@typescript-eslint/no-empty-function': 'off' },
   },
   {

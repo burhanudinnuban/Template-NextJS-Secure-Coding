@@ -10,13 +10,13 @@ import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { type AppLocale, routing } from '@/i18n/routing';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createProfileSchema, type ProfileFormValues } from './schemas';
+import { createProfileSchema, type ProfileFormValues } from './auth.schemas';
 import {
   profileLanguageApplied,
   profileUpdateRequested,
   selectCurrentUser,
   selectProfileState,
-} from './slice';
+} from './auth.slice';
 
 const isAppLocale = (value: string): value is AppLocale =>
   (routing.locales as readonly string[]).includes(value);

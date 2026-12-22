@@ -1,6 +1,6 @@
 import { configureStore } from '@reduxjs/toolkit';
 import createSagaMiddleware from 'redux-saga';
-import { uploadRequested } from '@/features/files/slice';
+import { uploadRequested } from '@/features/files/files.slice';
 import { rootReducer } from './root-reducer';
 import { rootSaga } from './root-saga';
 import { sanitizeAction, sanitizeState } from './sanitize';

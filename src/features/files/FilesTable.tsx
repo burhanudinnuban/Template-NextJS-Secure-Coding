@@ -9,15 +9,15 @@ import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { formatBytes } from '@/lib/utils';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasPermission } from '../auth/permissions';
+import { useHasPermission } from '../auth/auth.permissions';
 import {
   deleteRequested,
   downloadRequested,
   listRequested,
   pageChanged,
   selectFilesState,
-} from './slice';
-import type { StoredFile } from './types';
+} from './files.slice';
+import type { StoredFile } from './files.types';
 
 const fileIcon = (mimeType: string): IconName => (mimeType.startsWith('image/') ? 'image' : 'file');
 

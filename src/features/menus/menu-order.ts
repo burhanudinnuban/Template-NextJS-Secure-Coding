@@ -1,4 +1,4 @@
-import type { Menu, MenuArea } from './types';
+import type { Menu, MenuArea } from './menus.types';
 
 const bySortOrder = (a: Menu, b: Menu) => a.sortOrder - b.sortOrder || a.code.localeCompare(b.code);
 

@@ -8,12 +8,12 @@ import { Badge, Button, Icon, Skeleton, Text } from '@/components/atoms';
 import { Alert, FormActions, FormField, PasswordField, QrCode } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { showSuccess } from '../toast/slice';
+import { showSuccess } from '../toast/toast.slice';
 import {
   type ConfirmMfaFormInput,
   type ConfirmMfaFormValues,
   createConfirmMfaSchema,
-} from './schemas';
+} from './auth.schemas';
 import {
   mfaDisableRequested,
   mfaEnableRequested,
@@ -22,8 +22,8 @@ import {
   mfaSetupRequested,
   mfaStatusRequested,
   selectMfaState,
-} from './slice';
-import type { ConfirmMfaPayload } from './types';
+} from './auth.slice';
+import type { ConfirmMfaPayload } from './auth.types';
 
 /** A few left: time to create new ones before the user runs out. */
 const LOW_RECOVERY_CODES = 3;

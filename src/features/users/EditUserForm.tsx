@@ -9,9 +9,9 @@ import { Alert, CheckboxField, FormActions, FormField } from '@/components/molec
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { RoleCheckboxes } from './RoleCheckboxes';
-import { editUserSchema, type EditUserFormValues } from './schemas';
-import { editRequested, selectAssignableRoles, selectEditUserState } from './slice';
-import type { RoleSummary, User } from './types';
+import { editUserSchema, type EditUserFormValues } from './users.schemas';
+import { editRequested, selectAssignableRoles, selectEditUserState } from './users.slice';
+import type { RoleSummary, User } from './users.types';
 
 export interface EditUserFormProps {
   user: User;

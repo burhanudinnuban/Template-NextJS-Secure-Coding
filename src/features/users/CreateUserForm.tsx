@@ -9,8 +9,8 @@ import { Alert, FormActions, FormField, PasswordField } from '@/components/molec
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { RoleCheckboxes } from './RoleCheckboxes';
-import { type CreateUserFormValues, createUserSchema } from './schemas';
-import { createRequested, selectAssignableRoles, selectCreateUserState } from './slice';
+import { type CreateUserFormValues, createUserSchema } from './users.schemas';
+import { createRequested, selectAssignableRoles, selectCreateUserState } from './users.slice';
 
 export interface CreateUserFormProps {
   onCancel: () => void;

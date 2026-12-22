@@ -11,8 +11,8 @@ dibuka di VS Code.
 | Fitur lengkap (halaman + tabel + state + API) | `Ctrl+Shift+P` → **Tasks: Run Task** → **Frontend: buat fitur baru**, atau `npm run generate:feature -- work-orders` |
 | Komponen UI | Task **Frontend: buat komponen UI** (pilih level, ketik nama) |
 | Halaman tambahan | Buat `src/app/[locale]/(dashboard)/<route>/page.tsx` → snippet `fe-page` |
-| Form | `schemas.ts` → `fe-schema`, lalu `<Nama>Form.tsx` → `fe-form` |
-| Aksi async baru (simpan, hapus, ...) | `fe-reducers` di `slice.ts`, `fe-api-call` di `api.ts`, `fe-worker` + `fe-watch` di `saga.ts` |
+| Form | `<fitur>.schemas.ts` → `fe-schema`, lalu `<Nama>Form.tsx` → `fe-form` |
+| Aksi async baru (simpan, hapus, ...) | `fe-reducers` di `<fitur>.slice.ts`, `fe-api-call` di `<fitur>.api.ts`, `fe-worker` + `fe-watch` di `<fitur>.saga.ts` |
 | Menjalankan semua pengecekan | Task **Frontend: cek semua** (`npm run check`) |
 
 ## 2. Peta folder: taruh di mana?
@@ -20,15 +20,19 @@ dibuka di VS Code.
 ```text
 src/
 ├── app/[locale]/(dashboard)/<route>/page.tsx   ← halaman (tipis: judul + komponen fitur)
-├── features/<fitur>/                         ← satu fitur, semua file berdampingan
-│   ├── types.ts          bentuk data dari API
-│   ├── api.ts            panggilan HTTP fitur
-│   ├── slice.ts          state Redux + selector
-│   ├── saga.ts           alur async (panggil API, toast)
-│   ├── schemas.ts        validasi form (zod)
-│   ├── <Nama>Table.tsx / <Nama>Form.tsx      komponen fitur
-│   └── index.ts          yang boleh dipakai dari luar fitur
+├── features/workOrders/                      ← satu fitur, semua file berdampingan
+│   ├── workOrders.types.ts     bentuk data dari API
+│   ├── workOrders.api.ts       panggilan HTTP fitur
+│   ├── workOrders.slice.ts     state Redux + selector
+│   ├── workOrders.saga.ts      alur async (panggil API, toast)
+│   ├── workOrders.schemas.ts   validasi form (zod)
+│   ├── WorkOrdersTable.tsx / WorkOrderForm.tsx   komponen fitur
+│   └── index.ts                yang boleh dipakai dari luar fitur
 ├── components/{atoms,molecules,organisms,templates}/   ← UI umum, data hanya lewat props
+│   └── atoms/Button/          satu folder per komponen:
+│       ├── Button.tsx           komponen
+│       ├── Button.test.tsx      test-nya
+│       └── button-variants.ts   file pendukung yang hanya dipakai Button
 ├── hooks/ · lib/ · config/ · store/
 └── i18n/messages/{id,en}.json                ← semua teks
 ```
@@ -40,15 +44,17 @@ banyak fitur ada di `components/`.
 
 | File | Isi | Snippet |
 | --- | --- | --- |
-| `components/<level>/StatusDot.tsx` | Komponen `StatusDot` + `StatusDotProps` | `fe-component` |
-| `StatusDot.test.tsx` | Test komponen | `fe-test` |
+| `components/<level>/StatusDot/StatusDot.tsx` | Komponen `StatusDot` + `StatusDotProps` | `fe-component` |
+| `components/<level>/StatusDot/StatusDot.test.tsx` | Test komponen | `fe-test` |
 | `features/<fitur>/WorkOrdersPanel.tsx` | Komponen fitur (`'use client'`, Redux, teks) | `fe-client` |
 | `app/[locale]/(dashboard)/work-orders/page.tsx` | `WorkOrdersPage` + metadata + `PermissionGate` | `fe-page` |
-| `features/<fitur>/schemas.ts` | Schema zod + tipe `…FormValues` | `fe-schema` |
+| `features/<fitur>/<fitur>.schemas.ts` | Schema zod + tipe `…FormValues` | `fe-schema` |
 | `features/<fitur>/WorkOrderForm.tsx` | Form react-hook-form | `fe-form` |
 
-Komponen memakai `PascalCase.tsx`. Folder fitur memakai `camelCase` (`workOrders`). Route memakai
-`kebab-case` (`work-orders`).
+Komponen memakai `PascalCase.tsx`, di folder bernama sama (`StatusDot/StatusDot.tsx`). Folder fitur
+memakai `camelCase` (`workOrders`), dan file logikanya diawali nama fitur (`workOrders.slice.ts`),
+sama seperti backend (`work-orders.service.ts`). Dengan begitu nama tab editor tidak kembar, dan
+`Ctrl+P` → `workOrders.sl` langsung menemukan filenya. Route memakai `kebab-case` (`work-orders`).
 
 ## 4. Snippet: ketik prefix lalu `Tab`
 
@@ -76,7 +82,9 @@ dan test. Daftar lengkapnya ada di `.vscode/frontend.code-snippets`.
 ## 5. Import
 
 - Dari luar folder: alias `@/` (`@/components/atoms`, `@/lib/utils`, `@/features/auth`).
-- Di dalam fitur yang sama: relatif (`./slice`, `./types`).
+- Di dalam fitur yang sama: relatif (`./workOrders.slice`, `./workOrders.types`).
+- Di dalam `src/components`: komponen di level yang sama → `../Icon/Icon`; komponen dari level lain →
+  barrel level itu (`@/components/atoms`).
 - ESLint menandai import yang naik dua folder atau lebih (`../../`).
 - Memindahkan atau mengganti nama file di explorer VS Code memperbarui semua import ke file itu.
 

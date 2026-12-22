@@ -10,8 +10,12 @@ import { ROUTES } from '@/config/routes';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { Link } from '@/i18n/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createResetPasswordSchema, type ResetPasswordFormValues } from './schemas';
-import { passwordRecoveryReset, resetPasswordRequested, selectResetPasswordState } from './slice';
+import { createResetPasswordSchema, type ResetPasswordFormValues } from './auth.schemas';
+import {
+  passwordRecoveryReset,
+  resetPasswordRequested,
+  selectResetPasswordState,
+} from './auth.slice';
 
 /** 32 random bytes, base64url — same format the backend issues. */
 const TOKEN_PATTERN = /^[A-Za-z0-9_-]{43}$/;

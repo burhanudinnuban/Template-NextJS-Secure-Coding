@@ -6,8 +6,8 @@ import { Badge, Button, Icon, Skeleton } from '@/components/atoms';
 import { Alert, EmptyState } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectSessionsState, sessionRevokeRequested, sessionsRequested } from './slice';
-import type { UserSession } from './types';
+import { selectSessionsState, sessionRevokeRequested, sessionsRequested } from './auth.slice';
+import type { UserSession } from './auth.types';
 
 /** "Chrome · Windows"-style summary; the full user agent is shown as a tooltip. */
 function describeDevice(userAgent: string | null): string {

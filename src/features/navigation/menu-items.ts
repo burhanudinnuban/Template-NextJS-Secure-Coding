@@ -1,7 +1,7 @@
 import { isIconName } from '@/components/atoms';
 import type { NavigationItem } from '@/components/organisms';
 import { isExternalHref, isSafeMenuHref } from '@/lib/safe-url';
-import type { MenuNode } from './types';
+import type { MenuNode } from './navigation.types';
 
 /** Server data is not trusted: apart from id/code, any field may be missing at runtime. */
 type UntrustedMenuNode = Partial<MenuNode> & Pick<MenuNode, 'id' | 'code'>;

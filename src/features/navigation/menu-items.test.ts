@@ -1,5 +1,5 @@
 import { flattenLinks, pickLabel, toNavigationItems } from './menu-items';
-import type { MenuNode } from './types';
+import type { MenuNode } from './navigation.types';
 
 const node = (overrides: Partial<MenuNode>): MenuNode => ({
   id: overrides.code ?? 'x',

@@ -16,8 +16,8 @@ import {
   listRequested,
   pageChanged,
   selectAuditLogsState,
-} from './slice';
-import { AUDIT_ACTIONS, AUDIT_TARGET_TYPES, type AuditLog } from './types';
+} from './auditLogs.slice';
+import { AUDIT_ACTIONS, AUDIT_TARGET_TYPES, type AuditLog } from './auditLogs.types';
 
 const shortId = (id: string) => (id.length > 12 ? `${id.slice(0, 8)}…` : id);
 

@@ -16,9 +16,9 @@ import {
   LABEL_MAX_LENGTH,
   toLocalInputValue,
   toPayload,
-} from './schemas';
-import { saveRequested, selectIpWhitelistForm } from './slice';
-import type { IpWhitelistEntry } from './types';
+} from './ipWhitelist.schemas';
+import { saveRequested, selectIpWhitelistForm } from './ipWhitelist.slice';
+import type { IpWhitelistEntry } from './ipWhitelist.types';
 
 export interface IpWhitelistFormProps {
   /** null = create a new entry. */

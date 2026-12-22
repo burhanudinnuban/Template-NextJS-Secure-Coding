@@ -64,7 +64,7 @@ Sebelum push: `npm run check`. Menonaktifkan aturan hanya boleh per baris dengan
 
 - **Tanpa mengetik perintah**: `Ctrl+Shift+P` → *Tasks: Run Task* → *Frontend: buat fitur baru*,
   *buat komponen UI*, atau *cek semua*.
-- **Snippet `fe-`**: buat file (mis. `components/atoms/StatusDot.tsx`), lalu ketik `fe-component` +
+- **Snippet `fe-`**: buat file (mis. `components/atoms/StatusDot/StatusDot.tsx`), lalu ketik `fe-component` +
   `Tab`. Nama komponen diambil dari nama file. Tersedia juga `fe-page`, `fe-schema` + `fe-form`,
   `fe-reducers`/`fe-worker`/`fe-watch`/`fe-api-call` untuk aksi async, `fe-t`, `fe-field`, `fe-toast`.
 - **Import tanpa `../../`**: pakai `@/...`. ESLint menandai `../../`, dan memindahkan file memperbarui
@@ -89,12 +89,13 @@ src/
 │   └── healthz/             # health check container
 │   └── globals.css          # ⭐ DESIGN TOKENS: warna brand, tema terang/gelap, ukuran perangkat
 ├── components/              # ATOMIC DESIGN: UI reusable, tanpa state global / API
-│   ├── atoms/               #   Button.tsx, Badge.tsx, Show.tsx, ...   (satu file per komponen)
-│   ├── molecules/           #   FormField.tsx, ThemeSwitcher.tsx, ...
-│   ├── organisms/           #   DataTable.tsx, Modal.tsx, Sidebar.tsx, ...
-│   └── templates/           #   AuthTemplate.tsx, DashboardTemplate.tsx, PublicTemplate.tsx
+│   ├── atoms/               #   Button/ Badge/ Show/ ...   (satu folder per komponen:
+│   │   └── Button/          #     Button.tsx + Button.test.tsx + button-variants.ts)
+│   ├── molecules/           #   FormField/ ThemeSwitcher/ ...
+│   ├── organisms/           #   DataTable/ Modal/ Sidebar/ ...
+│   └── templates/           #   AuthTemplate/ DashboardTemplate/ PublicTemplate/
 ├── features/                # MODUL FITUR — satu folder datar per fitur:
-│   ├── users/               #   types.ts api.ts slice.ts saga.ts UsersTable.tsx ... index.ts
+│   ├── users/               #   users.types.ts users.api.ts users.slice.ts users.saga.ts UsersTable.tsx index.ts
 │   ├── auth/                #   login, profil, sesi, lupa/reset password, PermissionGate
 │   ├── navigation/          #   sidebar & menu publik dinamis
 │   ├── roles/  menus/       #   administrasi: peran & hak akses (superadmin), menu
@@ -122,7 +123,7 @@ npm run generate:component -- organisms ActivityFeed
 npm run generate:component -- templates SettingsTemplate
 ```
 
-Generator membuat `src/components/<level>/<Nama>.tsx` + `<Nama>.test.tsx` (sudah memakai token tema
+Generator membuat folder `src/components/<level>/<Nama>/` berisi `<Nama>.tsx` + `<Nama>.test.tsx` (sudah memakai token tema
 dan class perangkat) dan menambahkan export-nya ke `src/components/<level>/index.ts`. Langsung bisa
 dipakai: `import { InfoRow } from '@/components/molecules';`
 
@@ -176,8 +177,8 @@ Aturan singkat:
   ([docs/COMPONENTS.md](docs/COMPONENTS.md) bagian 3).
 - Tombol yang hanya berisi ikon wajib punya `aria-label`.
 
-Membuat manual juga boleh: buat file `<Nama>.tsx` di folder level-nya, lalu tambahkan
-`export * from './<Nama>';` ke `index.ts` di folder yang sama. Panduan lengkap (token warna, perilaku
+Membuat manual juga boleh: buat `<Nama>/<Nama>.tsx` di folder level-nya (snippet `fe-component`), lalu
+tambahkan `export * from './<Nama>/<Nama>';` ke `index.ts` level itu. Panduan lengkap (token warna, perilaku
 per perangkat, daftar komponen): [docs/COMPONENTS.md](docs/COMPONENTS.md).
 
 ## Memanggil API baru dari frontend
@@ -197,10 +198,10 @@ Hasilnya:
 
 ```text
 src/features/workOrders/
-├── types.ts             # bentuk data (samakan dengan Response DTO backend)
-├── api.ts               # panggilan HTTP
-├── slice.ts             # state + reducer + selectors
-├── saga.ts              # memanggil API, debounce pencarian
+├── workOrders.types.ts  # bentuk data (samakan dengan Response DTO backend)
+├── workOrders.api.ts    # panggilan HTTP
+├── workOrders.slice.ts  # state + reducer + selectors
+├── workOrders.saga.ts   # memanggil API, debounce pencarian
 ├── WorkOrdersTable.tsx  # tabel responsif + pencarian + paginasi
 └── index.ts             # yang boleh di-import dari luar fitur
 src/app/[locale]/(dashboard)/work-orders/page.tsx
@@ -214,9 +215,9 @@ halaman **Menu** (tautan `/work-orders`, hak akses wajib `work-orders.read`).
 ### B. Endpoint baru di fitur yang sudah ada
 
 Contoh: tombol **Setujui** yang memanggil `POST /work-orders/:id/approve`. Alurnya selalu
-**api.ts → slice.ts → saga.ts → komponen**.
+**`workOrders.api.ts` → `workOrders.slice.ts` → `workOrders.saga.ts` → komponen**.
 
-**1. `api.ts`** — satu fungsi per endpoint; ID di path selalu di-encode:
+**1. `workOrders.api.ts`** — satu fungsi per endpoint; ID di path selalu di-encode:
 
 ```ts
 approve: (id: string, note?: string) =>
@@ -225,7 +226,7 @@ approve: (id: string, note?: string) =>
   ),
 ```
 
-**2. `slice.ts`** — satu action "perintah" (`…Requested`) dan action "hasil" (`…Succeeded` / `…Failed`).
+**2. `workOrders.slice.ts`** — satu action "perintah" (`…Requested`) dan action "hasil" (`…Succeeded` / `…Failed`).
 Slice hasil generator belum punya `pendingIds`; tambahkan `pendingIds: string[]` ke state (nilai awal `[]`):
 
 ```ts
@@ -241,7 +242,7 @@ approveFailed(state, action: PayloadAction<string>) {
 },
 ```
 
-**3. `saga.ts`** — memanggil API dan menampilkan notifikasi:
+**3. `workOrders.saga.ts`** — memanggil API dan menampilkan notifikasi:
 
 ```ts
 function* handleApprove(action: ReturnType<typeof approveRequested>): SagaIterator {

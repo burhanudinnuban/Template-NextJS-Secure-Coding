@@ -29,9 +29,15 @@ ESLint **melarang** `src/components/**` meng-import `@/features`, `@/store`, `@/
 Komponen yang butuh data/state ditempatkan langsung di `src/features/<fitur>/` dan menyusun
 atom/molekul/organisme.
 
-Struktur dibuat **datar**: satu file per komponen (`atoms/Button.tsx`, test di sampingnya
-`atoms/Button.test.tsx`), dan setiap level punya satu `index.ts`. Komponen baru:
+**Satu folder per komponen**: `atoms/Button/Button.tsx` + `Button.test.tsx` + file pendukungnya
+(mis. `button-variants.ts`) berada di folder yang sama. Setiap level punya satu `index.ts` (barrel),
+jadi import tetap pendek: `import { Button } from '@/components/atoms'`. Komponen baru:
 `npm run generate:component -- <level> <Nama>`.
+
+Aturan import di dalam `src/components`:
+- komponen lain di **level yang sama** → path relatif ke filenya (`../Icon/Icon`), bukan barrel level
+  sendiri (mencegah import melingkar);
+- komponen dari **level lain** → barrel level itu (`@/components/atoms`).
 
 Tampilan per perangkat (mobile/tablet/desktop), tema terang/gelap, dan token warna dijelaskan di
 [COMPONENTS.md](COMPONENTS.md).
@@ -39,16 +45,20 @@ Tampilan per perangkat (mobile/tablet/desktop), tema terang/gelap, dan token war
 ## 3. Modul fitur (`src/features/<fitur>`)
 
 ```text
-features/users/          # satu folder DATAR per fitur
-├── types.ts            # tipe data (cermin dari Response DTO backend)
-├── api.ts              # panggilan HTTP fitur ini (hanya lewat `http` dari @/lib/api)
-├── slice.ts            # state + reducer (Redux Toolkit) + selectors di bagian bawah
-├── saga.ts             # side effect: panggil API, debounce, upload, toast, dll.
-├── schemas.ts          # validasi form (zod) — opsional
-├── UsersTable.tsx      # komponen yang terhubung ke store (langsung di folder fitur)
+features/users/            # satu folder DATAR per fitur
+├── users.types.ts        # tipe data (cermin dari Response DTO backend)
+├── users.api.ts          # panggilan HTTP fitur ini (hanya lewat `http` dari @/lib/api)
+├── users.slice.ts        # state + reducer (Redux Toolkit) + selectors di bagian bawah
+├── users.saga.ts         # side effect: panggil API, debounce, upload, toast, dll.
+├── users.schemas.ts      # validasi form (zod) — opsional
+├── UsersTable.tsx        # komponen yang terhubung ke store (langsung di folder fitur)
 ├── CreateUserForm.tsx
-└── index.ts            # API publik fitur (yang boleh di-import dari luar)
+└── index.ts              # API publik fitur (yang boleh di-import dari luar)
 ```
+
+File logika diberi awalan nama fitur (`users.slice.ts`), sama seperti backend (`users.service.ts`),
+supaya nama tab editor dan hasil `Ctrl+P` tidak kembar. Helper khusus fitur memakai nama yang
+menjelaskan isinya (`ip-network.ts`, `menu-order.ts`).
 
 Fitur didaftarkan di `src/features/registry.ts` (reducer + saga). Generator melakukannya otomatis.
 
@@ -74,7 +84,7 @@ Pola saga yang dicontohkan:
 | Batalkan request lama bila ada yang baru | `takeLatest` | daftar user/berkas |
 | Abaikan klik ganda saat proses berjalan | `takeLeading` | login, simpan |
 | Tunggu user selesai mengetik | `debounce` | pencarian user |
-| Progress upload dari callback | `eventChannel` | `files/saga.ts` |
+| Progress upload dari callback | `eventChannel` | `files/files.saga.ts` |
 | Batalkan proses yang berjalan | `race` + `take` | tombol batal upload |
 | Satu fitur error tidak mematikan fitur lain | `spawn` | `store/root-saga.ts` |
 | Beri tahu hasil aksi | `put(showSuccess(key))` / `put(showError(err))` | `features/toast` |
@@ -101,7 +111,7 @@ Pola saga yang dicontohkan:
 - Sidebar (`features/navigation`) diambil dari `GET /menus/navigation` — sudah difilter backend sesuai
   peran & permission user — lalu divalidasi lagi oleh `toNavigationItems()` sebelum dirender.
   Menu dimuat ulang otomatis setelah login, setelah profil dimuat ulang, dan setelah admin mengubah menu/peran.
-- Menu publik diambil di server (`features/navigation/server.ts`, `GET /menus/public` lewat
+- Menu publik diambil di server (`features/navigation/navigation.server.ts`, `GET /menus/public` lewat
   `BACKEND_INTERNAL_URL`). Jika backend tidak bisa dihubungi, situs tetap tampil dengan menu minimal.
 - Halaman admin: **Peran & Hak Akses** (`features/roles`), **Menu** (`features/menus`),
   **Pengguna** (`features/users`, multi-peran). Checkbox permission yang tidak dimiliki admin sendiri

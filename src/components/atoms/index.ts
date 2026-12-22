@@ -1,22 +1,23 @@
 /**
  * ATOMS — the smallest UI building blocks (button, input, label...).
  * Pure presentation: no data fetching, no Redux, no business logic.
- * One file per component; add a new one here and export it below.
+ * One folder per component (`Button/Button.tsx` + test + helpers), exported below.
+ * `npm run generate:component -- atoms <Name>` creates the folder and the export.
  */
-export * from './Avatar';
-export * from './Badge';
-export * from './Button';
-export * from './button-variants';
-export * from './Card';
-export * from './Checkbox';
-export * from './Icon';
-export * from './Input';
-export * from './Label';
-export * from './Logo';
-export * from './ProgressBar';
-export * from './Select';
-export * from './Show';
-export * from './Skeleton';
-export * from './Spinner';
-export * from './Switch';
-export * from './Typography';
+export * from './Avatar/Avatar';
+export * from './Badge/Badge';
+export * from './Button/Button';
+export * from './Button/button-variants';
+export * from './Card/Card';
+export * from './Checkbox/Checkbox';
+export * from './Icon/Icon';
+export * from './Input/Input';
+export * from './Label/Label';
+export * from './Logo/Logo';
+export * from './ProgressBar/ProgressBar';
+export * from './Select/Select';
+export * from './Show/Show';
+export * from './Skeleton/Skeleton';
+export * from './Spinner/Spinner';
+export * from './Switch/Switch';
+export * from './Typography/Typography';

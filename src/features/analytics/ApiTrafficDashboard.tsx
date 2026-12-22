@@ -12,8 +12,8 @@ import {
 } from '@/components/organisms';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { rangeChanged, reportRequested, selectAnalyticsState } from './slice';
-import { type ApiTrafficReport, TRAFFIC_RANGES, type TrafficRange } from './types';
+import { rangeChanged, reportRequested, selectAnalyticsState } from './analytics.slice';
+import { type ApiTrafficReport, TRAFFIC_RANGES, type TrafficRange } from './analytics.types';
 
 type Endpoint = ApiTrafficReport['endpoints'][number];
 type TopIp = ApiTrafficReport['topIps'][number];

@@ -4,29 +4,29 @@
  * Adding a feature = create `src/features/<name>/` and register its reducer + saga here.
  * `npm run generate:feature -- <name>` does both automatically (keep the markers).
  */
-import { authReducer } from './auth/slice';
-import { authSaga } from './auth/saga';
-import { filesReducer } from './files/slice';
-import { filesSaga } from './files/saga';
-import { menusReducer } from './menus/slice';
-import { menusSaga } from './menus/saga';
-import { navigationReducer } from './navigation/slice';
-import { navigationSaga } from './navigation/saga';
-import { rolesReducer } from './roles/slice';
-import { rolesSaga } from './roles/saga';
-import { toastReducer } from './toast/slice';
-import { usersReducer } from './users/slice';
-import { usersSaga } from './users/saga';
-import { ipWhitelistReducer } from './ipWhitelist/slice';
-import { ipWhitelistSaga } from './ipWhitelist/saga';
-import { auditLogsReducer } from './auditLogs/slice';
-import { auditLogsSaga } from './auditLogs/saga';
-import { analyticsReducer } from './analytics/slice';
-import { analyticsSaga } from './analytics/saga';
-import { securityAlertsReducer } from './securityAlerts/slice';
-import { securityAlertsSaga } from './securityAlerts/saga';
-import { serviceStatusReducer } from './serviceStatus/slice';
-import { serviceStatusSaga } from './serviceStatus/saga';
+import { authReducer } from './auth/auth.slice';
+import { authSaga } from './auth/auth.saga';
+import { filesReducer } from './files/files.slice';
+import { filesSaga } from './files/files.saga';
+import { menusReducer } from './menus/menus.slice';
+import { menusSaga } from './menus/menus.saga';
+import { navigationReducer } from './navigation/navigation.slice';
+import { navigationSaga } from './navigation/navigation.saga';
+import { rolesReducer } from './roles/roles.slice';
+import { rolesSaga } from './roles/roles.saga';
+import { toastReducer } from './toast/toast.slice';
+import { usersReducer } from './users/users.slice';
+import { usersSaga } from './users/users.saga';
+import { ipWhitelistReducer } from './ipWhitelist/ipWhitelist.slice';
+import { ipWhitelistSaga } from './ipWhitelist/ipWhitelist.saga';
+import { auditLogsReducer } from './auditLogs/auditLogs.slice';
+import { auditLogsSaga } from './auditLogs/auditLogs.saga';
+import { analyticsReducer } from './analytics/analytics.slice';
+import { analyticsSaga } from './analytics/analytics.saga';
+import { securityAlertsReducer } from './securityAlerts/securityAlerts.slice';
+import { securityAlertsSaga } from './securityAlerts/securityAlerts.saga';
+import { serviceStatusReducer } from './serviceStatus/serviceStatus.slice';
+import { serviceStatusSaga } from './serviceStatus/serviceStatus.saga';
 // <generator:imports>
 
 export const featureReducers = {

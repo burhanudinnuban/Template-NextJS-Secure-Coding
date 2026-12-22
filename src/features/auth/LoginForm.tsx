@@ -12,8 +12,13 @@ import { prefetchCaptcha } from '@/lib/captcha';
 import { Link, useRouter } from '@/i18n/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { MfaLoginForm } from './MfaLoginForm';
-import { createLoginSchema, type LoginFormValues } from './schemas';
-import { loginRequested, selectAuthStatus, selectCurrentUser, selectLoginState } from './slice';
+import { createLoginSchema, type LoginFormValues } from './auth.schemas';
+import {
+  loginRequested,
+  selectAuthStatus,
+  selectCurrentUser,
+  selectLoginState,
+} from './auth.slice';
 
 export interface LoginFormProps {
   /** Already validated by the page (see getSafeRedirectPath). */

@@ -3,7 +3,7 @@
 import { useTranslations } from 'next-intl';
 import { Checkbox } from '@/components/atoms';
 import { CheckboxField } from '@/components/molecules';
-import type { PermissionGroup } from './types';
+import type { PermissionGroup } from './roles.types';
 
 export interface PermissionPickerProps {
   groups: PermissionGroup[];

@@ -8,7 +8,7 @@ import { ConfirmButton, DataTable, type DataTableColumn, Modal } from '@/compone
 import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasPermission } from '../auth/permissions';
+import { useHasPermission } from '../auth/auth.permissions';
 import { RoleBadges } from '../auth/RoleBadges';
 import { pickLabel } from '../navigation/menu-items';
 import { MenuForm } from './MenuForm';
@@ -19,8 +19,8 @@ import {
   saveReset,
   selectMenuSaveState,
   selectMenusState,
-} from './slice';
-import { MENU_AREAS, type Menu, type MenuArea } from './types';
+} from './menus.slice';
+import { MENU_AREAS, type Menu, type MenuArea } from './menus.types';
 
 interface Row {
   menu: Menu;

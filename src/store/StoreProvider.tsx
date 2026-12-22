@@ -2,8 +2,8 @@
 
 import { type ReactNode, useEffect, useState } from 'react';
 import { Provider } from 'react-redux';
-import { signedOut } from '@/features/auth/slice';
-import { serviceSuspected } from '@/features/serviceStatus/slice';
+import { signedOut } from '@/features/auth/auth.slice';
+import { serviceSuspected } from '@/features/serviceStatus/serviceStatus.slice';
 import { onServiceUnavailable, onSessionExpired } from '@/lib/api';
 import { makeStore } from './index';
 

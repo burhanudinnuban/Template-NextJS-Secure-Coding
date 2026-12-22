@@ -8,7 +8,7 @@ import { ROUTES } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
 import { RoleBadges } from './RoleBadges';
-import { logoutRequested, selectCurrentUser } from './slice';
+import { logoutRequested, selectCurrentUser } from './auth.slice';
 
 /**
  * Account menu in the top bar: avatar (+ name from tablet up), profile link and sign out.

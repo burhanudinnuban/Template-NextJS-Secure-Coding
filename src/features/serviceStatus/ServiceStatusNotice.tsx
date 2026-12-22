@@ -11,7 +11,7 @@ import {
   serviceNoticeDismissed,
   serviceRetryRequested,
   serviceSuspected,
-} from './slice';
+} from './serviceStatus.slice';
 
 /** Seconds until `target`, refreshed every second while `target` is set. */
 function useCountdown(target: number | null): number {
@@ -51,7 +51,7 @@ function useBrowserConnectivity(): void {
 
 /**
  * "Temporarily unavailable" popup, shown automatically when the API cannot be reached
- * (see `saga.ts`). Closing it leaves a small banner until the connection is back; a toast
+ * (see `serviceStatus.saga.ts`). Closing it leaves a small banner until the connection is back; a toast
  * confirms the recovery. Mounted once in the root layout.
  */
 export function ServiceStatusNotice() {

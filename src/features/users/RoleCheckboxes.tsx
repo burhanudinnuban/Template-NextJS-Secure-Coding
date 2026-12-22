@@ -1,7 +1,7 @@
 'use client';
 
 import { CheckboxField } from '@/components/molecules';
-import type { RoleSummary } from './types';
+import type { RoleSummary } from './users.types';
 
 export interface RoleCheckboxesProps {
   idPrefix: string;

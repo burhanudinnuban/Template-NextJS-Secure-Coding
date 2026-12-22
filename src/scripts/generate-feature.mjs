@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Scaffolds a new feature that follows the project standard (one flat folder):
- *   types.ts / api.ts / slice.ts (+ selectors) / saga.ts / <Name>Table.tsx / index.ts,
+ *   <feature>.types.ts / .api.ts / .slice.ts (+ selectors) / .saga.ts / <Name>Table.tsx / index.ts,
  *   the dashboard page and the translations,
  * and registers it in the store, the permission constants and the protected routes.
  *
@@ -53,9 +53,10 @@ if (existsSync(featureDir) || existsSync(pageDir)) {
 const item = singularPascal; // e.g. WorkOrder
 
 // Flat feature folder: everything of one feature sits side by side.
-//   types.ts · api.ts · slice.ts (state + selectors) · saga.ts · <Name>Table.tsx · index.ts
+//   <feature>.types.ts · .api.ts · .slice.ts (state + selectors) · .saga.ts · <Name>Table.tsx · index.ts
+// The file-name prefix keeps editor tabs and Ctrl+P results unique (same idea as the backend).
 const files = {
-  [join(featureDir, 'types.ts')]: `/** Mirrors the backend response DTO. */
+  [join(featureDir, `${camel}.types.ts`)]: `/** Mirrors the backend response DTO. */
 export interface ${item} {
   id: string;
   name: string;
@@ -71,9 +72,9 @@ export interface ${pascal}Query {
 }
 `,
 
-  [join(featureDir, 'api.ts')]:
+  [join(featureDir, `${camel}.api.ts`)]:
     `import { type ApiSuccessBody, http, unwrapPaginated } from '@/lib/api';
-import type { ${item}, ${pascal}Query } from './types';
+import type { ${item}, ${pascal}Query } from './${camel}.types';
 
 export const ${camel}Api = {
   list: ({ page, limit, search }: ${pascal}Query) =>
@@ -85,12 +86,12 @@ export const ${camel}Api = {
 };
 `,
 
-  [join(featureDir, 'slice.ts')]:
+  [join(featureDir, `${camel}.slice.ts`)]:
     `import { createSlice, type PayloadAction } from '@reduxjs/toolkit';
 import type { ApiError, Paginated, PaginationMeta } from '@/lib/api';
 import type { RootState } from '@/store';
-import { signedOut } from '../auth/slice';
-import type { ${item}, ${pascal}Query } from './types';
+import { signedOut } from '../auth/auth.slice';
+import type { ${item}, ${pascal}Query } from './${camel}.types';
 
 export interface ${pascal}State {
   items: ${item}[];
@@ -148,10 +149,10 @@ export const select${pascal}State = (state: RootState) => state.${camel};
 export const select${pascal}Query = (state: RootState) => state.${camel}.query;
 `,
 
-  [join(featureDir, 'saga.ts')]: `import type { SagaIterator } from 'redux-saga';
+  [join(featureDir, `${camel}.saga.ts`)]: `import type { SagaIterator } from 'redux-saga';
 import { call, debounce, put, select, takeLatest } from 'redux-saga/effects';
 import { type Paginated, toApiError } from '@/lib/api';
-import { ${camel}Api } from './api';
+import { ${camel}Api } from './${camel}.api';
 import {
   listFailed,
   listLoaded,
@@ -159,8 +160,8 @@ import {
   pageChanged,
   searchChanged,
   select${pascal}Query,
-} from './slice';
-import type { ${item}, ${pascal}Query } from './types';
+} from './${camel}.slice';
+import type { ${item}, ${pascal}Query } from './${camel}.types';
 
 export function* load${pascal}(): SagaIterator {
   try {
@@ -191,8 +192,8 @@ import { Alert, Pagination, SearchInput } from '@/components/molecules';
 import { DataTable, type DataTableColumn } from '@/components/organisms';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { listRequested, pageChanged, searchChanged, select${pascal}State } from './slice';
-import type { ${item} } from './types';
+import { listRequested, pageChanged, searchChanged, select${pascal}State } from './${camel}.slice';
+import type { ${item} } from './${camel}.types';
 
 /**
  * List page of ${name}. DataTable shows cards on mobile and a table from tablet up;
@@ -267,7 +268,7 @@ export function ${pascal}Table() {
   [join(featureDir, 'index.ts')]:
     `/** Public API of the ${name} feature. Import from '@/features/${camel}' outside this folder. */
 export { ${pascal}Table } from './${pascal}Table';
-export type * from './types';
+export type * from './${camel}.types';
 `,
 
   [join(pageDir, 'page.tsx')]: `import type { Metadata } from 'next';
@@ -312,7 +313,7 @@ const registry = join(SRC, 'features', 'registry.ts');
 insertAtMarker(
   registry,
   '// <generator:imports>',
-  `import { ${camel}Reducer } from './${camel}/slice';\nimport { ${camel}Saga } from './${camel}/saga';`,
+  `import { ${camel}Reducer } from './${camel}/${camel}.slice';\nimport { ${camel}Saga } from './${camel}/${camel}.saga';`,
 );
 insertAtMarker(registry, '  // <generator:reducers>', `  ${camel}: ${camel}Reducer,`);
 insertAtMarker(registry, '  // <generator:sagas>', `  ${camel}Saga,`);
@@ -385,10 +386,10 @@ console.log(`\nFeature "${name}" created:`);
 console.log(`  ${relative(ROOT, featureDir)}`);
 console.log(`  ${relative(ROOT, pageDir)}`);
 console.log('\nNext steps:');
-console.log(`  1. Align src/features/${camel}/types.ts with the backend response DTO.`);
+console.log(`  1. Align src/features/${camel}/${camel}.types.ts with the backend response DTO.`);
 console.log(`  2. Translate the "${camel}" namespace in src/i18n/messages/id.json and en.json.`);
 console.log(
-  `  3. Add create/update/delete actions to slice.ts + saga.ts when needed (see features/users).`,
+  `  3. Add create/update/delete actions to ${camel}.slice.ts + ${camel}.saga.ts when needed (see features/users).`,
 );
 console.log('  4. Sign in as administrator, then:');
 console.log(`     - Roles page: give the ${name}.* permissions to the roles that need them`);

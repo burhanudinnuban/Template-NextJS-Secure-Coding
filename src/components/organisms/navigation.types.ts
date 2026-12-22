@@ -1,4 +1,4 @@
-import type { IconName } from '../atoms/Icon';
+import type { IconName } from '@/components/atoms';
 
 /** One entry of a navigation menu (sidebar or top navigation). */
 export interface NavigationItem {

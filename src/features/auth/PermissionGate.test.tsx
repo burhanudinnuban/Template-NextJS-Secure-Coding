@@ -4,8 +4,8 @@ import { NextIntlClientProvider } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Provider } from 'react-redux';
 import { rootReducer } from '@/store/root-reducer';
-import { loginSucceeded } from './slice';
-import type { CurrentUser } from './types';
+import { loginSucceeded } from './auth.slice';
+import type { CurrentUser } from './auth.types';
 import { PermissionGate } from './PermissionGate';
 
 const user: CurrentUser = {

@@ -8,8 +8,12 @@ import { Button, Text } from '@/components/atoms';
 import { Alert, FormField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { createMfaLoginSchema, type MfaLoginFormInput, type MfaLoginFormValues } from './schemas';
-import { mfaLoginCancelled, mfaLoginRequested, selectLoginState } from './slice';
+import {
+  createMfaLoginSchema,
+  type MfaLoginFormInput,
+  type MfaLoginFormValues,
+} from './auth.schemas';
+import { mfaLoginCancelled, mfaLoginRequested, selectLoginState } from './auth.slice';
 
 /** Second sign-in step: a code from the authenticator app, or one of the recovery codes. */
 export function MfaLoginForm() {

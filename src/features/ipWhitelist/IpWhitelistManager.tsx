@@ -8,7 +8,7 @@ import { ConfirmButton, DataTable, type DataTableColumn, Modal } from '@/compone
 import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasPermission } from '../auth/permissions';
+import { useHasPermission } from '../auth/auth.permissions';
 import { CurrentAccessCard } from './CurrentAccessCard';
 import { IpWhitelistForm } from './IpWhitelistForm';
 import {
@@ -20,8 +20,8 @@ import {
   selectIpWhitelistForm,
   selectIpWhitelistState,
   toggleRequested,
-} from './slice';
-import type { IpWhitelistEntry } from './types';
+} from './ipWhitelist.slice';
+import type { IpWhitelistEntry } from './ipWhitelist.types';
 
 function statusOf(entry: IpWhitelistEntry): 'active' | 'inactive' | 'expired' {
   if (!entry.isActive) {

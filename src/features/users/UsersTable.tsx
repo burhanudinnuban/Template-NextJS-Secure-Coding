@@ -8,9 +8,9 @@ import { ConfirmButton, DataTable, type DataTableColumn, Modal } from '@/compone
 import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasAnyPermission, useHasPermission } from '../auth/permissions';
+import { useHasAnyPermission, useHasPermission } from '../auth/auth.permissions';
 import { RoleBadges } from '../auth/RoleBadges';
-import { selectCurrentUser } from '../auth/slice';
+import { selectCurrentUser } from '../auth/auth.slice';
 import { CreateUserForm } from './CreateUserForm';
 import { EditUserForm } from './EditUserForm';
 import {
@@ -27,8 +27,8 @@ import {
   selectEditUserState,
   selectUsersState,
   updateRequested,
-} from './slice';
-import type { User } from './types';
+} from './users.slice';
+import type { User } from './users.types';
 
 /** User administration: search, filter by role, add, edit, (de)activate and delete. */
 export function UsersTable() {

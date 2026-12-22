@@ -6,7 +6,7 @@ import { Spinner } from '@/components/atoms';
 import { ROUTES } from '@/config/routes';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { currentUserRequested, selectAuthStatus, selectSignOutReason } from './slice';
+import { currentUserRequested, selectAuthStatus, selectSignOutReason } from './auth.slice';
 
 /**
  * Wraps every authenticated page:

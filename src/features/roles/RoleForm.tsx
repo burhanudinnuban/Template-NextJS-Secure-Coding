@@ -8,11 +8,11 @@ import { Button, Label } from '@/components/atoms';
 import { Alert, CheckboxField, FormActions, FormField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectPermissionSet } from '../auth/slice';
+import { selectPermissionSet } from '../auth/auth.slice';
 import { PermissionPicker } from './PermissionPicker';
-import { createRoleSchema, type RoleFormValues } from './schemas';
-import { saveRequested, selectRoleSaveState, selectRolesState } from './slice';
-import type { Role } from './types';
+import { createRoleSchema, type RoleFormValues } from './roles.schemas';
+import { saveRequested, selectRoleSaveState, selectRolesState } from './roles.slice';
+import type { Role } from './roles.types';
 
 export interface RoleFormProps {
   /** `null` = create a new role. */

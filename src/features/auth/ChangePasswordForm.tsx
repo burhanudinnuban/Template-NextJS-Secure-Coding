@@ -8,8 +8,8 @@ import { Button } from '@/components/atoms';
 import { Alert, FormActions, PasswordField } from '@/components/molecules';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { type ChangePasswordFormValues, createChangePasswordSchema } from './schemas';
-import { passwordChangeRequested, selectChangePasswordState } from './slice';
+import { type ChangePasswordFormValues, createChangePasswordSchema } from './auth.schemas';
+import { passwordChangeRequested, selectChangePasswordState } from './auth.slice';
 
 /** After a successful change the backend revokes every session -> back to the login page. */
 export function ChangePasswordForm() {

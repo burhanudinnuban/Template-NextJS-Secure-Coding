@@ -3,10 +3,10 @@
 // (e.g. work-orders.service.ts), then type the prefix in the empty file.
 // Every snippet is checked to compile and pass ESLint. Guide: docs/MANUAL-CODING.md
 {
-  "fe-component: Presentational component: data via props, no Redux/API (file: <Name>.tsx in src/components/<level>)": {
+  "fe-component: Presentational component: data via props, no Redux/API (file: <Name>/<Name>.tsx in src/components/<level>)": {
     "scope": "typescript,typescriptreact",
     "prefix": "fe-component",
-    "description": "Presentational component: data via props, no Redux/API (file: <Name>.tsx in src/components/<level>)",
+    "description": "Presentational component: data via props, no Redux/API (file: <Name>/<Name>.tsx in src/components/<level>)",
     "body": [
       "import { cn } from '@/lib/utils';",
       "",
@@ -34,7 +34,7 @@
       "import { Alert } from '@/components/molecules';",
       "import { useErrorMessage } from '@/hooks/useErrorMessage';",
       "import { useAppDispatch, useAppSelector } from '@/store/hooks';",
-      "import { ${2:listRequested}, ${3:select${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/pascalcase}/}State} } from './slice';",
+      "import { ${2:listRequested}, ${3:select${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/pascalcase}/}State} } from './${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}.slice';",
       "",
       "export function ${TM_FILENAME_BASE}() {",
       "  const t = useTranslations('${1:${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}}');",
@@ -92,13 +92,13 @@
       "}"
     ]
   },
-  "fe-schema: Zod form schema with translated messages (file: schemas.ts in src/features/<feature>)": {
+  "fe-schema: Zod form schema with translated messages (file: <feature>.schemas.ts in src/features/<feature>)": {
     "scope": "typescript,typescriptreact",
     "prefix": "fe-schema",
-    "description": "Zod form schema with translated messages (file: schemas.ts in src/features/<feature>)",
+    "description": "Zod form schema with translated messages (file: <feature>.schemas.ts in src/features/<feature>)",
     "body": [
       "import { z } from '@/lib/zod';",
-      "import type { ValidationTranslator } from '../auth/schemas';",
+      "import type { ValidationTranslator } from '../auth/auth.schemas';",
       "",
       "export function ${1:item}Schema(t: ValidationTranslator) {",
       "  return z.object({",
@@ -127,7 +127,7 @@
       "import { useForm } from 'react-hook-form';",
       "import { Button } from '@/components/atoms';",
       "import { FormActions, FormField } from '@/components/molecules';",
-      "import { type ${2:Item}FormValues, ${3:item}Schema } from './schemas';",
+      "import { type ${2:Item}FormValues, ${3:item}Schema } from './${TM_DIRECTORY/^.*[^\\w-]([\\w-]+)$/${1:/camelcase}/}.schemas';",
       "",
       "export interface ${TM_FILENAME_BASE}Props {",
       "  defaultValues?: Partial<$2FormValues>;",
@@ -173,10 +173,10 @@
       "}"
     ]
   },
-  "fe-test: Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx)": {
+  "fe-test: Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx, next to <Name>.tsx)": {
     "scope": "typescript,typescriptreact",
     "prefix": "fe-test",
-    "description": "Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx)",
+    "description": "Component test (Testing Library, Vitest globals) (file: <Name>.test.tsx, next to <Name>.tsx)",
     "body": [
       "import { render, screen } from '@testing-library/react';",
       "import { ${1:${TM_FILENAME_BASE/\\.test$//}} } from './$1';",
@@ -241,10 +241,10 @@
       "},"
     ]
   },
-  "fe-worker: Saga worker: call the API, success/error toast (in saga.ts)": {
+  "fe-worker: Saga worker: call the API, success/error toast (in <feature>.saga.ts)": {
     "scope": "typescript,typescriptreact",
     "prefix": "fe-worker",
-    "description": "Saga worker: call the API, success/error toast (in saga.ts)",
+    "description": "Saga worker: call the API, success/error toast (in <feature>.saga.ts)",
     "body": [
       "function* ${1:save}(action: ReturnType<typeof $1Requested>): SagaIterator {",
       "  try {",
@@ -267,10 +267,10 @@
       "yield takeLatest(${1:save}Requested.type, ${2:$1});"
     ]
   },
-  "fe-api-call: API method (inside the <feature>Api object in api.ts)": {
+  "fe-api-call: API method (inside the <feature>Api object in <feature>.api.ts)": {
     "scope": "typescript,typescriptreact",
     "prefix": "fe-api-call",
-    "description": "API method (inside the <feature>Api object in api.ts)",
+    "description": "API method (inside the <feature>Api object in <feature>.api.ts)",
     "body": [
       "${1:create}: (${2:payload}: ${3:Payload}) =>",
       "  unwrap(http.${4|post,patch,put|}<ApiSuccessBody<${5:Item}>>('/${6:resource}', $2)),"

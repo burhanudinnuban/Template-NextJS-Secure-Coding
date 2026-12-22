@@ -5,7 +5,7 @@ import { useCallback } from 'react';
 import { type ToastItem, Toaster } from '@/components/organisms';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { selectToasts, toastDismissed } from './slice';
+import { selectToasts, toastDismissed } from './toast.slice';
 
 /** Connects the toast state to the presentational <Toaster>. Mounted once per layout. */
 export function AppToaster() {

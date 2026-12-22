@@ -8,7 +8,7 @@ import { PublicTemplate } from '@/components/templates';
 import { env } from '@/config/env';
 import { ROUTES, SESSION_HINT_COOKIES } from '@/config/routes';
 import { toNavigationItems } from '@/features/navigation';
-import { getPublicMenu } from '@/features/navigation/server';
+import { getPublicMenu } from '@/features/navigation/navigation.server';
 import { Link } from '@/i18n/navigation';
 
 interface PublicLayoutProps {

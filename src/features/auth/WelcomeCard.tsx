@@ -5,7 +5,7 @@ import { buttonClassName, Icon } from '@/components/atoms';
 import { ROUTES } from '@/config/routes';
 import { Link } from '@/i18n/navigation';
 import { useAppSelector } from '@/store/hooks';
-import { selectCurrentUser } from './slice';
+import { selectCurrentUser } from './auth.slice';
 
 /** Greeting banner at the top of the dashboard. */
 export function WelcomeCard() {

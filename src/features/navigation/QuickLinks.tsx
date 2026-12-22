@@ -7,7 +7,7 @@ import { EmptyState, NavLink } from '@/components/molecules';
 import { ROUTES } from '@/config/routes';
 import { useAppSelector } from '@/store/hooks';
 import { flattenLinks, toNavigationItems } from './menu-items';
-import { selectNavigation } from './slice';
+import { selectNavigation } from './navigation.slice';
 
 /** Shortcuts to every page the user can open (same source as the sidebar). */
 export function QuickLinks() {

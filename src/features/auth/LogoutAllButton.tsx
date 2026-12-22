@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { Icon } from '@/components/atoms';
 import { ConfirmButton } from '@/components/organisms';
 import { useAppDispatch } from '@/store/hooks';
-import { logoutAllRequested } from './slice';
+import { logoutAllRequested } from './auth.slice';
 
 /** Signs the user out on every device (including this one), after a confirmation. */
 export function LogoutAllButton() {

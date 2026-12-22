@@ -3,7 +3,7 @@
 import { useFormatter, useTranslations } from 'next-intl';
 import { StatCard } from '@/components/molecules';
 import { useAppSelector } from '@/store/hooks';
-import { selectCurrentUser } from './slice';
+import { selectCurrentUser } from './auth.slice';
 
 /** Key figures of the signed-in account: 1 column on phones, 2 on tablets, 4 on desktops. */
 export function AccountStats() {

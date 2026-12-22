@@ -5,7 +5,7 @@ import { Alert } from '@/components/molecules';
 import { ROUTES } from '@/config/routes';
 import { Link, usePathname } from '@/i18n/navigation';
 import { useAppSelector } from '@/store/hooks';
-import { selectCurrentUser } from './slice';
+import { selectCurrentUser } from './auth.slice';
 
 /**
  * A role of the user requires two-factor authentication that is not set up yet. Until then

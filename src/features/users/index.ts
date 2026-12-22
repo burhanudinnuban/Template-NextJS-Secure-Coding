@@ -1,3 +1,3 @@
 /** Public API of the users feature. */
 export { UsersTable } from './UsersTable';
-export type * from './types';
+export type * from './users.types';

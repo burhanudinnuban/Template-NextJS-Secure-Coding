@@ -5,7 +5,7 @@ import { Provider } from 'react-redux';
 import en from '@/i18n/messages/en.json';
 import { rootReducer } from '@/store/root-reducer';
 import { ServiceStatusNotice } from './ServiceStatusNotice';
-import { serviceDown, serviceNoticeDismissed } from './slice';
+import { serviceDown, serviceNoticeDismissed } from './serviceStatus.slice';
 
 function renderNotice(...actions: Parameters<ReturnType<typeof configureStore>['dispatch']>[0][]) {
   const store = configureStore({ reducer: rootReducer });

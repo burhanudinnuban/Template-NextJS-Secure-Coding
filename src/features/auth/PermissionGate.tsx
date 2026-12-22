@@ -4,8 +4,8 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { Alert } from '@/components/molecules';
 import { useAppSelector } from '@/store/hooks';
-import { hasAllPermissions, hasAnyPermission } from './permissions';
-import { selectPermissionSet } from './slice';
+import { hasAllPermissions, hasAnyPermission } from './auth.permissions';
+import { selectPermissionSet } from './auth.slice';
 
 export interface PermissionGateProps {
   /** The user needs ALL of these permissions. */

@@ -1,8 +1,8 @@
 # Komponen UI, Perangkat, dan Tema
 
 Panduan untuk mengubah tampilan dan menambah komponen. Semua komponen bersama ada di
-`src/components/<level>/<Nama>.tsx` (satu file per komponen, tanpa sub-folder) dan di-import dari
-`@/components/<level>`.
+`src/components/<level>/<Nama>/<Nama>.tsx` (satu folder per komponen: komponen + test + file
+pendukungnya) dan di-import dari `@/components/<level>`.
 
 ## 1. Tiga perangkat: mobile, tablet, desktop
 
@@ -106,7 +106,7 @@ Cara kerja tema:
 - Pilihan disimpan di cookie `theme` (`light` / `dark`; "ikuti sistem" = cookie dihapus).
 - Server membaca cookie dan menulis class `light`/`dark` di `<html>`, jadi tidak ada kedip putih
   dan **tidak ada inline script** (CSP tetap ketat). Tanpa pilihan, `prefers-color-scheme` dari OS yang berlaku.
-- Kode: `src/lib/theme.ts`, `src/components/molecules/ThemeSwitcher.tsx`, `src/app/[locale]/layout.tsx`.
+- Kode: `src/lib/theme.ts`, `src/components/molecules/ThemeSwitcher/ThemeSwitcher.tsx`, `src/app/[locale]/layout.tsx`.
 
 ## 3. Gerak & interaksi (BeUI)
 
@@ -139,7 +139,7 @@ Aturan `motion` karena CSP ketat (tanpa `'unsafe-inline'` untuk style):
 
 ### Mengambil komponen lain dari beui.dev
 
-1. Buka komponennya di beui.dev → salin kodenya ke `src/components/<level>/<Nama>.tsx`.
+1. Buka komponennya di beui.dev → salin kodenya ke `src/components/<level>/<Nama>/<Nama>.tsx`.
    `@/lib/ease` dan `cn` dari `@/lib/utils` sudah tersedia dengan nama yang sama.
 2. **Baca dan tinjau kodenya** sebelum dipakai (kode pihak ketiga). Buang fitur suara (Web Audio) dan
    apa pun yang memanggil jaringan.
@@ -157,7 +157,7 @@ npm run generate:component -- organisms ActivityFeed
 npm run generate:component -- templates SettingsTemplate
 ```
 
-Generator membuat `src/components/<level>/<Nama>.tsx` + `<Nama>.test.tsx` dari template yang
+Generator membuat folder `src/components/<level>/<Nama>/` berisi `<Nama>.tsx` + `<Nama>.test.tsx` dari template yang
 sudah memakai token tema dan class perangkat, lalu menambahkan export (urut abjad) ke
 `src/components/<level>/index.ts`. Setelah itu: `import { InfoRow } from '@/components/molecules';`
 
@@ -170,8 +170,9 @@ Memilih level:
 | **organisms** | Bagian UI lengkap | `DataTable`, `Modal`, `Sidebar` |
 | **templates** | Tata letak halaman dengan slot, tanpa data | `DashboardTemplate` |
 
-Membuat manual juga boleh: buat file `<Nama>.tsx` di folder level-nya dan tambahkan
-`export * from './<Nama>';` ke `index.ts` di folder yang sama.
+Membuat manual juga boleh: buat folder `<Nama>/` berisi `<Nama>.tsx` di folder level-nya (snippet
+`fe-component`), lalu tambahkan `export * from './<Nama>/<Nama>';` ke `index.ts` level itu. File
+pendukung yang hanya dipakai komponen itu (varian, helper, test) disimpan di folder yang sama.
 
 Aturan komponen di `src/components`:
 
@@ -254,7 +255,7 @@ Aturan komponen di `src/components`:
 Hasil aksi (berhasil / gagal) ditampilkan sebagai toast dari saga, bukan dari komponen:
 
 ```ts
-import { showError, showSuccess } from '../toast/slice';
+import { showError, showSuccess } from '../toast/toast.slice';
 
 yield put(showSuccess('workOrders.toast.created'));   // kunci terjemahan
 yield put(showError(toApiError(error)));              // pesan diterjemahkan dari kode error

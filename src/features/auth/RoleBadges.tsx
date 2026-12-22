@@ -1,5 +1,5 @@
 import { Badge } from '@/components/atoms';
-import type { RoleSummary } from './types';
+import type { RoleSummary } from './auth.types';
 
 const TONES: Record<string, 'warning' | 'info'> = { superadmin: 'warning', admin: 'info' };
 

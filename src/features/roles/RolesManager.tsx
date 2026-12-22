@@ -8,7 +8,7 @@ import { ConfirmButton, DataTable, type DataTableColumn, Modal } from '@/compone
 import { PERMISSIONS } from '@/config/permissions';
 import { useErrorMessage } from '@/hooks/useErrorMessage';
 import { useAppDispatch, useAppSelector } from '@/store/hooks';
-import { useHasPermission } from '../auth/permissions';
+import { useHasPermission } from '../auth/auth.permissions';
 import { RoleForm } from './RoleForm';
 import {
   deleteRequested,
@@ -16,8 +16,8 @@ import {
   saveReset,
   selectRoleSaveState,
   selectRolesState,
-} from './slice';
-import type { Role } from './types';
+} from './roles.slice';
+import type { Role } from './roles.types';
 
 /** `undefined` = editor closed, `null` = new role. */
 type Editing = Role | null | undefined;

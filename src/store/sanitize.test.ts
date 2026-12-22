@@ -1,4 +1,4 @@
-import { loginRequested } from '@/features/auth/slice';
+import { loginRequested } from '@/features/auth/auth.slice';
 import { sanitizeAction, sanitizeState } from './sanitize';
 
 describe('sanitizeAction (Redux DevTools)', () => {

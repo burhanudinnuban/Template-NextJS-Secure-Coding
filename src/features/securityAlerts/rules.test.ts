@@ -1,6 +1,6 @@
 import en from '@/i18n/messages/en.json';
 import id from '@/i18n/messages/id.json';
-import { DETECTION_RULE_IDS } from './types';
+import { DETECTION_RULE_IDS } from './securityAlerts.types';
 
 type RuleTexts = Partial<
   Record<string, Partial<Record<string, { name?: string; description?: string }>>>
