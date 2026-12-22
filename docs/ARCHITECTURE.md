@@ -142,4 +142,4 @@ Admin ubah peran/menu ──► saga: simpan ──► muat ulang daftar
 | Tema lewat cookie + class di `<html>` dari server | Tanpa kedip dan tanpa inline script (CSP ketat tetap berlaku) |
 | Gaya & gerak BeUI: CSS dulu, `motion` hanya untuk gesture/layout | Terasa seperti produk modern, tetapi tanpa atribut `style` di HTML server (CSP ketat). Dijaga oleh test `atoms.csp.test.tsx` |
 | Tiga nama perangkat (`tablet:`, `desktop:`) menggantikan `sm/md/lg/xl` | Satu bahasa yang sama untuk desainer & developer; ukuran diubah di satu tempat |
-| Struktur folder datar | Lebih sedikit lompatan folder; developer baru cepat menemukan file |
+| Komponen: satu folder per komponen. Fitur: satu folder datar, file logika berawalan nama fitur (`users.slice.ts`) | Komponen, test, dan file pendukungnya selalu berdampingan; nama tab editor dan hasil pencarian file tidak kembar; pola nama sama dengan backend |

@@ -74,6 +74,13 @@ Sebelum push: `npm run check`. Menonaktifkan aturan hanya boleh per baris dengan
 Panduan lengkap (peta folder, pola nama file, semua snippet, shortcut):
 [docs/MANUAL-CODING.md](docs/MANUAL-CODING.md).
 
+## Bekerja dengan AI assistant
+
+[AGENTS.md](AGENTS.md) berisi aturan dasar repo ini untuk AI coding assistant: alur menambah
+fitur, struktur dan penamaan, aturan keamanan wajib, dan *definition of done*. Claude Code
+membacanya lewat [CLAUDE.md](CLAUDE.md); Codex, Cursor, dan GitHub Copilot membaca `AGENTS.md`
+langsung. Jika aturan dasar berubah, perbarui `AGENTS.md` bersama dokumen di `docs/`.
+
 ## Struktur folder
 
 ```text
